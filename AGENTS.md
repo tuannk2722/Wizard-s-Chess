@@ -1,9 +1,13 @@
-# Working in Wizard Chess Lab
+# Làm việc trong Wizard Chess Lab
 
-Read [docs/SPEC.md](docs/SPEC.md) in full before implementation. It governs product behavior, technical contracts, asset production, evidence and acceptance. Inspect the worktree and local instructions before changing code.
+Đọc toàn bộ [docs/SPEC.md](docs/SPEC.md) trước khi triển khai. Tài liệu này quy định hành vi sản phẩm, hợp đồng kỹ thuật (technical contracts), quy trình sản xuất tài nguyên (asset), hồ sơ bằng chứng và tiêu chí nghiệm thu. Kiểm tra cây thư mục làm việc (worktree) và các hướng dẫn cục bộ trước khi chỉnh sửa mã nguồn.
 
-Work only within the owner's authorized milestone. P0 applies at its named milestone. Keep P1, P2, proposed decisions and TBDs at their stated priority. Record scope, core technology, cost, licensing or acceptance changes in an ADR and obtain owner approval. Stop at each gate.
+Chỉ thực hiện công việc trong phạm vi milestone đã được chủ dự án cấp phép. Các yêu cầu `P0` áp dụng tại đúng milestone được chỉ định. Giữ nguyên mức ưu tiên đã công bố đối với `P1`, `P2`, các quyết định đề xuất (`Proposed`) và các mục chưa chốt (`TBD`). Mọi thay đổi về phạm vi, công nghệ lõi, chi phí, giấy phép hoặc tiêu chí nghiệm thu phải được ghi nhận trong một hồ sơ ADR và được chủ dự án phê duyệt. Dừng lại tại mỗi cổng nghiệm thu (gate).
 
-Keep chess rules authoritative over presentation. For assets, preserve originals, record provenance, inspect real previews and promote validated exports by script. Keep research media and credentials out of builds and Git. Use local Blender CLI scripts with auto-execution disabled. Audit any optional add-on before enabling it locally. Obtain explicit task scope and credit approval before any billable action, including provider compatibility checks or retries.
+Giữ cho luật cờ vua luôn có thẩm quyền cao hơn phần trình diễn (presentation). Đối với tài nguyên, phải bảo toàn tệp gốc, ghi nhận hồ sơ nguồn gốc (provenance), kiểm tra trực tiếp các bản xem trước thực tế và đẩy (promote) các tệp xuất đã xác thực sang thư mục dùng cho runtime bằng script. Giữ các tư liệu nghiên cứu và thông tin xác thực bí mật (credentials) nằm ngoài bản build và Git. Sử dụng các script Blender CLI cục bộ với chế độ tắt tự động thực thi (`--disable-autoexec`). Kiểm toán kỹ mọi add-on tùy chọn trước khi bật trên máy cục bộ. Phải có phê duyệt rõ ràng về phạm vi tác vụ và hạn mức credit trước khi thực hiện bất kỳ hành động phát sinh chi phí nào, bao gồm cả kiểm tra tương thích với nhà cung cấp hoặc chạy thử lại.
 
-Keep changes focused. Inspect the diff and run the relevant documented checks. Record commands, versions, failures, skipped checks, artifact hashes and actual outcomes. Owner review is a separate step.
+Giữ các thay đổi tập trung đúng trọng tâm. Kiểm tra kỹ diff và chạy các bài kiểm thử liên quan đã được tài liệu hóa. Ghi chép đầy đủ lệnh đã chạy, phiên bản, lỗi phát sinh, các bước kiểm tra bị bỏ qua, mã băm (hash) của tạo tác và kết quả thực tế. Bước rà soát và phê duyệt của chủ dự án là một bước tách biệt.
+
+## Quy tắc ngôn ngữ tài liệu hệ thống
+
+Tất cả tài liệu hệ thống (`README.md`, `AGENTS.md`, `docs/SPEC.md`, các hồ sơ ADR trong `docs/decisions/`, các báo cáo và kế hoạch kiểm thử trong `docs/validation/`) phải được viết và cập nhật bằng tiếng Việt. Giữ nguyên bằng tiếng Anh đối với các định danh kỹ thuật (identifiers), tên tệp/đường dẫn, lệnh CLI, mã yêu cầu/bài thử (`GAME-01`, `PIPE-01`, `T-01`, `ADR-001`...), từ khóa mức độ ưu tiên (`MUST`, `SHOULD`, `MAY`, `P0`, `P1`, `P2`, `TBD`), hợp đồng dữ liệu (TypeScript/JSON schema) và giá trị kỹ thuật (FEN, UCI, SAN, SHA-256).

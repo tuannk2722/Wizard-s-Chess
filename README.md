@@ -1,17 +1,17 @@
 # Wizard Chess Lab
 
-An offline-first, real-time 3D chess project about living medieval sculptures. This checkout reaches the **M0 Foundation** review gate. Its executable fixture is a single Blender cube. The authoritative product, engineering and asset-production requirements live in [docs/SPEC.md](docs/SPEC.md).
+Một dự án cờ vua 3D thời gian thực hoạt động ưu tiên ngoại tuyến (offline-first), xoay quanh các bức tượng điêu khắc trung cổ sống động. Phiên bản mã nguồn này đạt tới cổng rà soát **M0 — Nền tảng (Foundation)**. Mẫu thử nghiệm thực thi được là một khối lập phương Blender duy nhất. Các yêu cầu có tính thẩm quyền cao nhất về sản phẩm, kỹ thuật và sản xuất tài nguyên (asset) được quy định tại [docs/SPEC.md](docs/SPEC.md).
 
-| Review item | Location |
+| Hạng mục rà soát | Vị trí |
 | --- | --- |
-| Environment, cost audit, results and open issues | [M0 report](docs/validation/M0.md) |
-| Decisions awaiting owner review | [ADR baseline](docs/decisions/baseline.md) |
-| Next gate and planned measurements | [M1 test plan](docs/validation/M1-test-plan.md) |
-| Captured output | [Browser still](validation/m0/browser.png), [sampled orbit](validation/m0/orbit.mp4), [hashes](validation/m0/SHA256SUMS.txt) |
+| Môi trường, kiểm toán chi phí, kết quả và các vấn đề còn mở | [Báo cáo M0](docs/validation/M0.md) |
+| Các quyết định chờ chủ dự án phê duyệt | [Hồ sơ ADR nền tảng](docs/decisions/baseline.md) |
+| Cổng tiếp theo và các phép đo dự kiến | [Kế hoạch kiểm thử M1](docs/validation/M1-test-plan.md) |
+| Kết quả đầu ra đã ghi nhận | [Ảnh chụp trình duyệt](validation/m0/browser.png), [video quỹ đạo lấy mẫu](validation/m0/orbit.mp4), [mã băm](validation/m0/SHA256SUMS.txt) |
 
-## Run the verified fixture
+## Chạy mẫu thử nghiệm đã xác minh
 
-From the repository root in PowerShell, use Node 24.22.3, npm 11.19.1, installed Chrome and FFmpeg on PATH. The small source scene and validated GLB are included. The browser loads all runtime files locally.
+Từ thư mục gốc của kho lưu trữ (repository) trong PowerShell, sử dụng Node 24.22.3, npm 11.19.1, trình duyệt Chrome đã cài đặt và FFmpeg có trong `PATH`. Tệp scene nguồn kích thước nhỏ và tệp GLB đã qua xác thực đều được đóng gói sẵn. Trình duyệt tải toàn bộ các tệp thực thi (runtime) ở chế độ cục bộ.
 
 ```powershell
 cd web-preview
@@ -21,13 +21,13 @@ npm run smoke
 npm run dev
 ```
 
-Open the loopback URL printed by Vite. Stop the dev server with Ctrl+C. The smoke command serves the production build on an ephemeral loopback port, starts isolated headless Chrome, saves a still and MP4 to `validation/latest/`, checks an HTTP 404 and closes the server and browser. Set `$env:CHROME_PATH` to an installed Chrome executable if its location differs. The browser test needs an FFmpeg build with libx264 for the MP4.
+Mở URL loopback do Vite in ra màn hình. Dừng máy chủ phát triển (dev server) bằng tổ hợp phím `Ctrl+C`. Lệnh `smoke` phục vụ bản build sản phẩm (production) trên một cổng loopback tạm thời, khởi chạy trình duyệt Chrome không giao diện (headless) ở chế độ cô lập, lưu ảnh tĩnh và video MP4 vào thư mục `validation/latest/`, kiểm tra phản hồi HTTP 404 rồi đóng cả máy chủ lẫn trình duyệt. Thiết lập biến `$env:CHROME_PATH` trỏ tới tệp thực thi Chrome đã cài đặt nếu đường dẫn khác mặc định. Bài kiểm thử trình duyệt yêu cầu bản dựng FFmpeg có hỗ trợ `libx264` để mã hóa MP4.
 
-## Rebuild the source fixture
+## Dựng lại mẫu thử nghiệm nguồn
 
-Use Blender 4.5.9 LTS, including its bundled Python and glTF exporter. On the audited host the portable build is under `.local-tools`. On a fresh machine, unpack the official Windows x64 ZIP there after checking its SHA-256 against the publisher's manifest. The verified ZIP digest is `41da973b9bf95bb312cbeff4d1982feb13259b43c821686b9bafea4dfe5477cf`. [Blender release archive](https://download.blender.org/release/Blender4.5/)
+Sử dụng Blender 4.5.9 LTS, bao gồm Python đi kèm và bộ xuất glTF tích hợp sẵn. Trên máy chủ đã được kiểm toán, bản dựng di động (portable) nằm trong thư mục `.local-tools`. Trên một máy mới, hãy giải nén tệp ZIP Windows x64 chính thức vào thư mục này sau khi đối chiếu mã SHA-256 với bản kê của nhà phát hành. Mã băm của tệp ZIP đã xác minh là `41da973b9bf95bb312cbeff4d1982feb13259b43c821686b9bafea4dfe5477cf`. [Kho lưu trữ phát hành Blender](https://download.blender.org/release/Blender4.5/)
 
-Run from the repository root. Use a scratch output root to keep the reviewed evidence intact.
+Chạy lệnh từ thư mục gốc của kho lưu trữ. Sử dụng một thư mục đầu ra tạm (scratch output root) để giữ nguyên vẹn các bằng chứng đã được rà soát.
 
 ```powershell
 $blenderExe = '.\.local-tools\blender-4.5.9-windows-x64\blender.exe'
@@ -35,4 +35,4 @@ $blenderExe = '.\.local-tools\blender-4.5.9-windows-x64\blender.exe'
 Get-FileHash validation/latest/assets/game-ready/m0-smoke/cube.glb
 ```
 
-The final argument is the destination root. Using `.` rebuilds the repository fixture in `blender/scenes/` and `assets/game-ready/m0-smoke/`. The script starts from an empty scene, saves and reopens the blend, then exports the mesh. Both `npm run build` and `npm run dev` validate the source GLB and promote it to the generated public directory. To recover a missing public copy, run either command again. A failed source validation requires repairing or regenerating the source. Preserve previous reviewed artifacts before replacing them.
+Tham số cuối cùng là thư mục gốc đích. Dùng `.` để dựng lại mẫu thử nghiệm của kho lưu trữ trong `blender/scenes/` và `assets/game-ready/m0-smoke/`. Kịch bản (script) bắt đầu từ một scene trống, lưu và mở lại tệp `.blend`, sau đó xuất mesh ra định dạng GLB. Cả hai lệnh `npm run build` và `npm run dev` đều xác thực tệp GLB nguồn và đẩy (promote) tệp đó sang thư mục `public` được sinh tự động. Để khôi phục bản sao bị thiếu trong `public`, hãy chạy lại một trong hai lệnh trên. Nếu bước xác thực nguồn thất bại, cần sửa chữa hoặc tạo lại tệp nguồn. Luôn bảo toàn các tạo tác (artifact) đã rà soát trước đó trước khi thay thế chúng.

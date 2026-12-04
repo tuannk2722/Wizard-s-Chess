@@ -1,18 +1,18 @@
-# Decision baseline at M0
+# Cơ sở quyết định tại M0 (Decision Baseline)
 
-Owner review is pending for all ten product decisions in SPEC §14. The M0 experiment exercises the smallest part of ADR-001 needed to test asset transport. It establishes no commercial, production-stack or art approval.
+Cả mười quyết định sản phẩm trong SPEC §14 hiện đều đang chờ chủ dự án rà soát. Thử nghiệm tại M0 chỉ vận dụng phần nhỏ nhất của `ADR-001` cần thiết để kiểm tra khả năng truyền tải tài nguyên (asset transport). Thử nghiệm này không xác lập bất kỳ phê duyệt nào về thương mại, bộ công nghệ sản xuất (production stack) hay mỹ thuật.
 
-| Record | Proposal and reason | Decision still needed |
+| Hồ sơ | Đề xuất và lý do | Quyết định vẫn cần chốt |
 | --- | --- | --- |
-| ADR-001 | Desktop web, React/TypeScript, R3F/Three and Vite. For M0, Vite and Three's GLTFLoader directly test the actual export with few dependencies. Background Blender scripts avoid an interactive server. | Owner selects the platform and engine. Evaluate the React/R3F integration in the proxy lab. |
-| ADR-002 | Original Lewis-inspired small tabletop sculptures. Prioritize the queen's throne strike. | Approve the visual interpretation and acceptable deviations in contact and recovery. |
-| ADR-003 | Use Wizard Chess Lab as an internal working title. | Decide public branding, release intent and rights before distribution. |
-| ADR-004 | Test proxies with local bpy. Meshy is the proposed first production provider. | Approve provider, rights, inputs, task, credit ceiling and retry allowance before a billable request. |
-| ADR-005 | Test seated locomotion for king/queen and distinct movement for other archetypes. | Choose styles after reviewing proxy contact, silhouette and clearance. |
-| ADR-006 | Casual automatic repetition and 50-move draws proposed for M3. | Approve draw policy before implementing game-end tests. |
-| ADR-007 | Use the measured Windows/Chrome host for M0 evidence. English and Vietnamese are candidate UI languages. | Define supported devices, browsers, resolution and languages. |
-| ADR-008 | Share geometry and textures, isolate runtime animation per piece. | Decide LOD and loading budgets after M2/M3 measurements. |
-| ADR-009 | Original medieval common room proposed for M4. The film tabletop reference is in the Great Hall. | Approve later environment and modes separately. |
-| ADR-010 | The documented throne strike informs the signature. Exact hand path, frame timing and board position are unknown. | Supply legally usable timecoded reference if stricter fidelity is desired. |
+| ADR-001 | Web desktop, React/TypeScript, R3F/Three và Vite. Đối với M0, Vite và `GLTFLoader` của Three kiểm thử trực tiếp tệp xuất thực tế với ít phụ thuộc nhất. Các script Blender chạy nền giúp tránh phải dựng một máy chủ tương tác. | Chủ dự án lựa chọn nền tảng và engine. Đánh giá tích hợp React/R3F trong phòng lab thử nghiệm proxy. |
+| ADR-002 | Tượng điêu khắc để bàn kích thước nhỏ nguyên tác lấy cảm hứng từ bộ cờ Lewis. Ưu tiên cảnh hậu dùng ngai tấn công. | Phê duyệt cách diễn giải thị giác và các sai lệch chấp nhận được trong tiếp xúc (contact) và hồi phục tư thế (recovery). |
+| ADR-003 | Sử dụng `Wizard Chess Lab` làm tên gọi nội bộ trong quá trình phát triển. | Quyết định thương hiệu công khai, định hướng phát hành và quyền sở hữu trí tuệ trước khi phân phối. |
+| ADR-004 | Kiểm thử các mô hình proxy bằng `bpy` cục bộ. Meshy là nhà cung cấp sản xuất đầu tiên được đề xuất. | Phê duyệt nhà cung cấp, quyền sử dụng, dữ liệu đầu vào, tác vụ, hạn mức tín dụng (credit) và số lần thử lại cho phép trước khi gửi bất kỳ yêu cầu có tính phí nào. |
+| ADR-005 | Kiểm thử cơ chế di chuyển giữ nguyên tư thế ngồi cho vua/hậu và kiểu di chuyển đặc trưng riêng cho các nguyên mẫu quân cờ khác. | Chọn phong cách di chuyển sau khi rà soát tiếp xúc, hình khối bóng (silhouette) và khoảng hở an toàn (clearance) trên proxy. |
+| ADR-006 | Đề xuất áp dụng luật hòa tự động khi lặp lại thế cờ và luật 50 nước ở mức phổ thông (casual) cho M3. | Phê duyệt chính sách xử lý hòa trước khi triển khai các bài kiểm thử kết thúc ván đấu. |
+| ADR-007 | Sử dụng máy chủ Windows/Chrome đã đo đạc thực tế để ghi nhận bằng chứng M0. Tiếng Anh và tiếng Việt là hai ngôn ngữ giao diện (UI) được đề xuất. | Xác định danh sách thiết bị, trình duyệt, độ phân giải và ngôn ngữ được hỗ trợ. |
+| ADR-008 | Chia sẻ hình học (geometry) và vân bề mặt (texture), đồng thời cô lập hoạt ảnh thực thi (runtime animation) cho từng quân cờ. | Quyết định ngưỡng LOD và ngân sách tải tài nguyên sau khi có số liệu đo đạc từ M2/M3. |
+| ADR-009 | Đề xuất bối cảnh phòng sinh hoạt chung trung cổ nguyên tác cho M4. Tài liệu tham chiếu trên bàn ăn trong phim nằm tại Đại Sảnh Đường (Great Hall). | Phê duyệt bối cảnh môi trường và các chế độ bổ sung ở giai đoạn sau một cách tách biệt. |
+| ADR-010 | Cảnh dùng ngai tấn công đã được ghi nhận làm cơ sở cho đòn đánh đặc trưng. Quỹ đạo tay chính xác, nhịp khung hình (frame timing) và vị trí trên bàn cờ hiện chưa rõ. | Cung cấp tài liệu tham chiếu có mốc thời gian hợp pháp về mặt bản quyền nếu muốn đạt độ bám sát cao hơn. |
 
-The M0 toolchain pins only dependencies it uses in the npm lockfile. This keeps a working baseline available for inspection without selecting later chess, physics or provider integrations. The primitive has no external art inputs. The portable Blender archive stays outside version control.
+Bộ công cụ M0 chỉ ghim đúng các gói phụ thuộc mà nó sử dụng trong tệp khóa `npm` (lockfile). Điều này giúp duy trì một bản nền hoạt động ổn định để kiểm tra mà chưa cần chốt các tích hợp về logic cờ vua, vật lý hay nhà cung cấp AI cho các giai đoạn sau. Khối hình học cơ bản (primitive) không sử dụng dữ liệu mỹ thuật đầu vào từ bên ngoài. Gói lưu trữ Blender di động vẫn nằm ngoài phạm vi kiểm soát phiên bản (Git).
