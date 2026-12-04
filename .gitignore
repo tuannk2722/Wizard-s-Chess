@@ -1,0 +1,14 @@
+.local-tools/
+node_modules/
+web-preview/dist/
+web-preview/public/assets/
+validation/latest/
+__pycache__/
+*.blend[0-9]*
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+references/
+assets/raw/

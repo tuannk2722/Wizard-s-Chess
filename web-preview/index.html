@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Wizard Chess · Foundation</title>
+    <style>
+      :root { color-scheme: dark; font: 1rem/1.5 system-ui, sans-serif; background: #211e1c; color: #f3e8d7 }
+      body { margin: 0; min-height: 100svh; display: grid; place-items: center }
+      main { width: min(32rem, 90vw); margin: 2rem 0 }
+      h1 { margin: 0; font: 2rem/1.2 Georgia, serif }
+      canvas { display: block; width: 100%; aspect-ratio: 4 / 3; margin-top: 1rem; border-radius: .4rem }
+      p { color: #d7c9b5 }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Foundation cube</h1>
+      <canvas aria-label="Blender cube rendered in WebGL"></canvas>
+      <p role="status">Loading cube.glb…</p>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

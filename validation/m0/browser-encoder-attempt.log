@@ -1,0 +1,47 @@
+> wizard-chess-foundation-smoke@0.1.0 smoke
+> node scripts/browser-smoke.mjs ../validation/m0
+
+node.exe : node:internal/modules/run_main:107
+At line:1 char:1
++ & "C:\Users\OS\AppData\Local\Author Software\nvm\installs\v24.22.3/no ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (node:internal/modules/run_main:107:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: [libx264 @ 00000221df2acb40] height not divisible by 2 (512x385)
+
+[vost#0:0/libx264 @ 00000221df2ac900] [enc:libx264 @ 00000221dd307a40] Error while opening encoder - maybe incorrect
+parameters such as bit_rate, rate, width or height.
+
+[vf#0:0 @ 00000221df2ad580] Error sending frames to consumers: Generic error in an external library
+
+[vf#0:0 @ 00000221df2ad580] Task finished with error code: -542398533 (Generic error in an external library)
+
+[vf#0:0 @ 00000221df2ad580] Terminating thread with return code -542398533 (Generic error in an external library)
+
+[vost#0:0/libx264 @ 00000221df2ac900] [enc:libx264 @ 00000221dd307a40] Could not open encoder before EOF
+
+[vost#0:0/libx264 @ 00000221df2ac900] Task finished with error code: -22 (Invalid argument)
+
+[vost#0:0/libx264 @ 00000221df2ac900] Terminating thread with return code -22 (Invalid argument)
+
+[out#0/mp4 @ 00000221dd284300] Nothing was written into output file, because at least one of its streams received no
+packets.
+
+
+
+3752568763 !== 0
+
+    at file:///D:/Wizard's%20Chess/web-preview/scripts/browser-smoke.mjs:49:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 3752568763,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

@@ -1,0 +1,17 @@
+> wizard-chess-foundation-smoke@0.1.0 smoke
+> node scripts/browser-smoke.mjs ../validation/m0
+
+{
+  "browser": "158.0.8127.108",
+  "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x00004628) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": {
+    "width": 960,
+    "height": 720
+  },
+  "mesh": "M0_Cube",
+  "triangles": 12,
+  "httpStatus": 200,
+  "bytes": 1972,
+  "sha256": "56c4a2eb2e349bfdcebf871c9875102eb8938214f16b2b08520d56a390c8f99c"
+}
+PASS loaded cube and rendered a frame; PASS missing asset shows HTTP 404 in status.

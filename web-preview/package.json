@@ -1,0 +1,23 @@
+{
+  "name": "wizard-chess-foundation-smoke",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.19.1",
+  "scripts": {
+    "promote": "node scripts/promote.mjs",
+    "predev": "npm run promote",
+    "dev": "vite --host 127.0.0.1",
+    "prebuild": "npm run promote",
+    "build": "vite build",
+    "smoke": "node scripts/browser-smoke.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "gltf-validator": "2.0.0-dev.3.10",
+    "playwright-core": "1.65.2",
+    "vite": "7.3.8"
+  }
+}

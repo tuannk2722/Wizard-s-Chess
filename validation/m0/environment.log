@@ -1,0 +1,88 @@
+Get-Date -Format o
+2026-12-05T02:10:07.1262966+07:00
+git --version / node --version / npm --version / codex --version / python --version
+git version 2.52.0.windows.1
+v24.22.3
+11.19.1
+codex-cli 0.174.0
+Python 3.14.2
+PowerShell
+5.1.26100.9818
+Get-CimInstance Win32_OperatingSystem / Win32_Processor / Win32_ComputerSystem / Win32_VideoController
+
+
+Caption     : Microsoft Windows 11 Home Single Language
+Version     : 10.0.26300
+BuildNumber : 26300
+
+
+
+
+
+Name : 12th Gen Intel(R) Core(TM) i7-1255U
+
+
+
+
+
+TotalPhysicalMemory : 8301043712
+
+
+
+
+
+Name                        : Intel(R) UHD Graphics
+DriverVersion               : 32.0.101.7088
+CurrentHorizontalResolution : 1920
+CurrentVerticalResolution   : 1080
+
+
+
+Installed browser binaries
+
+
+FullName : C:\Program Files\Google\Chrome\Application\chrome.exe
+Version  : 158.0.8127.108
+
+FullName : C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+Version  : 158.0.4370.45
+
+
+
+codex mcp list --json (allowlisted fields)
+
+name            enabled auth_status
+----            ------- -----------
+chrome-devtools    True unsupported
+code-review       False unsupported
+codex_app         False unsupported
+cua_repl           True unsupported
+node_repl          True unsupported
+rea                True unsupported
+
+
+MESHY_API_KEY present in process: False
+Get-Command blender -ErrorAction SilentlyContinue
+Blender on PATH: False
+Verified portable archive and binary
+
+
+Algorithm : SHA256
+Hash      : 41DA973B9BF95BB312CBEFF4D1982FEB13259B43C821686B9BAFEA4DFE5477CF
+Path      : D:\Wizard's Chess\.local-tools\blender-4.5.9-windows-x64.zip
+
+
+
+Blender 4.5.9 LTS
+	build date: 2026-04-21
+	build time: 01:33:45
+	build commit date: 2026-04-20
+	build commit time: 14:24
+	build hash: 8bf95cbd38d1
+	build branch: blender-v4.5-release
+	build platform: Windows
+	build type: Release
+	build c flags: /W3 /w34062 /w34100 /w34115 /w34189 /w35038 /wd4018 /wd4146 /wd4065 /wd4127 /wd4181 /wd4200 /wd4244 /wd4267 /wd4305 /wd4800 /wd4828 /wd4996 /wd4661 /wd4848 /we4013 /we4133 /we4431 /we4033 /DWIN32 /D_WINDOWS /W3 /nologo /J /Gd /MP /bigobj /Zc:inline
+	build c++ flags: /W3 /w34062 /w34100 /w34115 /w34189 /w35038 /wd4018 /wd4146 /wd4065 /wd4127 /wd4181 /wd4200 /wd4244 /wd4267 /wd4305 /wd4800 /wd4828 /wd4996 /wd4661 /wd4848 /we4013 /we4133 /we4431 /we4033 /DWIN32 /D_WINDOWS /W3  /EHsc /nologo /J /Gd /MP /EHsc /bigobj /permissive- /Zc:__cplusplus /Zc:inline
+	build link flags: /MACHINE:X64  /SUBSYSTEM:CONSOLE /STACK:2097152 /ignore:4049 /ignore:4217 /ignore:4221
+	build system: CMake

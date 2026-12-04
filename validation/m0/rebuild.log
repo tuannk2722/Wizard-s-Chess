@@ -1,0 +1,13 @@
+Blender 4.5.9 LTS, bpy Python 3.11.11 (main, May 31 2025, 09:35:27) [MSC v.1929 64 bit (AMD64)]
+Info: Saved as "m0-cube.blend"
+INFO Draco mesh compression is available, use library at D:\Wizard's Chess\.local-tools\blender-4.5.9-windows-x64\4.5\scripts\addons_core\io_scene_gltf2\extern_draco.dll
+02:13:31 | INFO: Starting glTF 2.0 export
+02:13:31 | INFO: Extracting primitive: Cube
+02:13:31 | INFO: Primitives created: 1
+02:13:31 | INFO: Finished glTF 2.0 export in 0.0075376033782958984 s
+
+Reloaded M0_Cube: 8 vertices, 6 faces. Exported 1972 bytes.
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Read blend: "D:\Wizard's Chess\validation\latest\blender\scenes\m0-cube.blend"
+
+Blender quit

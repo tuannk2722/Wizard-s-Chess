@@ -1,0 +1,27 @@
+> wizard-chess-foundation-smoke@0.1.0 smoke
+> node scripts/browser-smoke.mjs ../validation/m0
+
+node.exe : node:internal/modules/run_main:107
+At line:1 char:1
++ & "C:\Users\OS\AppData\Local\Author Software\nvm\installs\v24.22.3/no ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (node:internal/modules/run_main:107:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(video.length > 0)
+
+    at file:///D:/Wizard's%20Chess/web-preview/scripts/browser-smoke.mjs:60:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

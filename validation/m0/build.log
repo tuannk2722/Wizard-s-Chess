@@ -1,0 +1,46 @@
+> wizard-chess-foundation-smoke@0.1.0 prebuild
+> npm run promote
+
+
+> wizard-chess-foundation-smoke@0.1.0 promote
+> node scripts/promote.mjs
+
+{
+  "numErrors": 0,
+  "numWarnings": 0,
+  "numInfos": 1,
+  "numHints": 0,
+  "messages": [
+    {
+      "code": "UNUSED_OBJECT",
+      "message": "This object may be unused.",
+      "severity": 2,
+      "pointer": "/meshes/0/primitives/0/attributes/TEXCOORD_0"
+    }
+  ],
+  "truncated": false
+}
+
+> wizard-chess-foundation-smoke@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 9 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.93 kB │ gzip:   0.57 kB
+dist/assets/index-D01BBiQy.js  625.34 kB │ gzip: 158.12 kB
+node.exe :
+At line:1 char:1
++ & "C:\Users\OS\AppData\Local\Author Software\nvm\installs\v24.22.3/no ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking:
+https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.80s
