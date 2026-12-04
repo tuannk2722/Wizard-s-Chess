@@ -8,6 +8,12 @@ Giữ cho luật cờ vua luôn có thẩm quyền cao hơn phần trình diễn
 
 Giữ các thay đổi tập trung đúng trọng tâm. Kiểm tra kỹ diff và chạy các bài kiểm thử liên quan đã được tài liệu hóa. Ghi chép đầy đủ lệnh đã chạy, phiên bản, lỗi phát sinh, các bước kiểm tra bị bỏ qua, mã băm (hash) của tạo tác và kết quả thực tế. Bước rà soát và phê duyệt của chủ dự án là một bước tách biệt.
 
+## Phân vai và bàn giao task
+
+Áp dụng [quy trình làm việc](docs/workflow.md) cho mỗi task. Gắn brief với mục SPEC và milestone, chỉ định rõ người hoặc agent phụ trách yêu cầu, kỹ thuật, thực hiện, QA và review. Một người có thể kiêm vai. Ghi đúng ai đã thực hiện từng bước và ai còn chờ rà soát.
+
+Dùng skill dự án [chess-task](.agents/skills/chess-task/SKILL.md) khi chuẩn bị, thực hiện hoặc bàn giao task. Làm việc trên nhánh ngắn hạn, kiểm tra diff so với nhánh gốc, rồi liên kết bằng chứng với PR. Dùng plugin GitHub cho issue, PR và trạng thái CI trong phạm vi được giao. Khi cần review độc lập bằng Codex, có thể giao diff cho vai trò `chess_reviewer`. Chủ dự án quyết định nghiệm thu milestone và chi phí.
+
 ## Quy tắc ngôn ngữ tài liệu hệ thống
 
 Tất cả tài liệu hệ thống (`README.md`, `AGENTS.md`, `docs/SPEC.md`, các hồ sơ ADR trong `docs/decisions/`, các báo cáo và kế hoạch kiểm thử trong `docs/validation/`) phải được viết và cập nhật bằng tiếng Việt. Giữ nguyên bằng tiếng Anh đối với các định danh kỹ thuật (identifiers), tên tệp/đường dẫn, lệnh CLI, mã yêu cầu/bài thử (`GAME-01`, `PIPE-01`, `T-01`, `ADR-001`...), từ khóa mức độ ưu tiên (`MUST`, `SHOULD`, `MAY`, `P0`, `P1`, `P2`, `TBD`), hợp đồng dữ liệu (TypeScript/JSON schema) và giá trị kỹ thuật (FEN, UCI, SAN, SHA-256).

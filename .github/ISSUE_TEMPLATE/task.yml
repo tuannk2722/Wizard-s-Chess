@@ -1,0 +1,30 @@
+name: Công việc dự án
+description: Giao việc cho người hoặc AI với phạm vi, vai trò và bằng chứng rõ ràng.
+body:
+  - type: textarea
+    id: brief
+    attributes:
+      label: Kết quả cần bàn giao
+      description: Ai cần kết quả này? Ghi milestone đã được phép, mã SPEC hoặc mục tài liệu liên quan và ranh giới thay đổi.
+    validations:
+      required: true
+  - type: textarea
+    id: roles
+    attributes:
+      label: Phân vai
+      description: Ghi người hoặc agent thực sự phụ trách yêu cầu, kỹ thuật, thực hiện, QA và review. Ghi người duyệt gate nếu có.
+      placeholder: Ví dụ chủ dự án chốt phạm vi, Codex phụ trách kỹ thuật và triển khai, CI chạy smoke, người rà soát đang chờ phân công.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Điều kiện nghiệm thu
+      description: Nêu hành vi quan sát được, lệnh hoặc phép đo, trường hợp lỗi và tạo tác người rà soát cần xem.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Phụ thuộc và quyết định đang chờ
+      description: Liên kết issue, ADR, tài nguyên nguồn, quyền sử dụng và ngân sách nếu có.
