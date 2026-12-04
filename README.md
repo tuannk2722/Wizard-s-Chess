@@ -4,6 +4,7 @@ Một dự án cờ vua 3D thời gian thực hoạt động ưu tiên ngoại t
 
 | Hạng mục rà soát | Vị trí |
 | --- | --- |
+| Giao task cho AI, phân vai và review trên GitHub | [Quy trình làm việc](docs/workflow.md) |
 | Môi trường, kiểm toán chi phí, kết quả và các vấn đề còn mở | [Báo cáo M0](docs/validation/M0.md) |
 | Các quyết định chờ chủ dự án phê duyệt | [Hồ sơ ADR nền tảng](docs/decisions/baseline.md) |
 | Cổng tiếp theo và các phép đo dự kiến | [Kế hoạch kiểm thử M1](docs/validation/M1-test-plan.md) |
