@@ -74,7 +74,7 @@ try {
     sweepDegrees:sweptDegrees(61,70),followThroughDegrees:sweptDegrees(70,77)}
   assert.ok(motion.facingAtStart>.95 && motion.facingAtImpact>.8)
   assert.ok(distance(rows[20].QueenRoot,[.5*s,0,-.5*s]) < distance(rows[0].QueenRoot,[.5*s,0,-.5*s]))
-  assert.ok(motion.sweepDegrees < -90 && motion.followThroughDegrees < -25)
+  assert.ok(motion.sweepDegrees > 90 && motion.followThroughDegrees > 25)
   peak('topRim',[{frame:70,value:Math.max(...samples.rimErrors)/s}],.001)
   peak('BlenderBrowser',measured((row,f)=>Math.max(...Object.keys(row).map(n=>distance(row[n],reference[f][n]))),0,120),.001)
   for (const side of ['L','R']) {

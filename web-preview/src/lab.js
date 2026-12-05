@@ -73,7 +73,7 @@ async function start() {
   const intact = node('KnightIntact')
   const fragments = node('KnightFragments')
   const origins = fragments.children.map(part => part.position.clone())
-  const landingAngles = fragments.children.map((_,i) => -1.15 + (i%4)*.25)
+  const landingAngles = fragments.children.map((_,i) => 1.15 - (i%4)*.25)
   const landingHeights = fragments.children.map((part,i) => {
     const vertices = part.geometry.attributes.position
     const angle = landingAngles[i]
@@ -103,9 +103,9 @@ async function start() {
     fragments.children.forEach((part, index) => {
       part.position.copy(origins[index])
       // The knight first tips as one figure in the direction of the sweep.
-      const angle = -tip*.78
+      const angle = tip*.78
       const origin = origins[index]
-      part.position.x = origin.x*Math.cos(angle) - origin.y*Math.sin(angle) +
+      part.position.x = origin.x*Math.cos(angle) - origin.y*Math.sin(angle) -
         square*(.30*tip + .052*index*spread)
       const tiltedHeight = origin.x*Math.sin(angle) + origin.y*Math.cos(angle)
       part.position.y = THREE.MathUtils.lerp(tiltedHeight,landingHeights[index],spread) +
@@ -163,7 +163,7 @@ async function start() {
       muzzle.geometry.computeBoundingBox()
       const box = muzzle.geometry.boundingBox
       const surface = socket.clone().clamp(box.min, box.max)
-      surface.x = box.min.x // The chair arrives from the knight's left.
+      surface.x = box.max.x // The clockwise swing reaches the opposite face.
       return muzzle.localToWorld(surface).distanceTo(new THREE.Vector3(...location('ImpactSocket')))
     }
   }

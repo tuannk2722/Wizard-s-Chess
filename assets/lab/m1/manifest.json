@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "assetId": "queen-knight-proxy",
-  "assetVersion": "0.2.0",
+  "assetVersion": "0.2.1",
   "model": "proxy.glb",
   "sourceFps": 30,
   "squareMeters": 0.06,
