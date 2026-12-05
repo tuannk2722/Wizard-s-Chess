@@ -8,21 +8,29 @@ Mười mã ADR dưới đây được lập tại M0 theo [SPEC §14](../SPEC.m
 - Trên `main` tại `cf73a44`, M2 đã tích hợp điều khiển phát lại và bỏ qua `UX-02`, cùng góc máy giao đấu `CAM-02`. Hai mươi lượt thử đo hành vi điều khiển trên proxy. Âm thanh, vật lý mảnh vỡ, kiểm tra nguồn gốc tài nguyên sản xuất và nghiệm thu mỹ thuật M2 còn chờ. [Bàn giao UX-02](../validation/M2-UX-02.md) · [Bàn giao CAM-02](../validation/M2-CAM-02.md)
 - Tại thời điểm đối chiếu, hiệu ứng bụi `FX-01` trên proxy thuộc PR nháp ở commit `7931feb`. [PR #5](https://github.com/tuannk2722/Wizard-s-Chess/pull/5)
 
+<a id="adr-001"></a>
+
 ## ADR-001 · Nền tảng và công nghệ web
 
 Chủ dự án chọn **web trên máy tính, Vite, Three.js, React, React Three Fiber (R3F) và TypeScript** cho sản phẩm sau lab.
 
 **Hiện trạng.** Lab dùng JavaScript, Three.js và Vite. Blender CLI tạo GLB, script xác thực tệp rồi sao chép model và manifest vào thư mục phục vụ trình duyệt. React, R3F và TypeScript còn chờ tích hợp. Các thư viện luật cờ, vật lý và âm thanh ở SPEC §5 có phạm vi quyết định riêng. [Phụ thuộc và lệnh build](../../web-preview/package.json) · [Script xác thực và sao chép](../../web-preview/scripts/promote.mjs) · [Mã tải lab](../../web-preview/src/lab.js)
 
+<a id="adr-002"></a>
+
 ## ADR-002 · Hướng mỹ thuật của hậu và mã
 
 Chủ dự án chốt hướng mỹ thuật cho hậu và mã ở M2. Cả hai là tượng để bàn nguyên tác lấy cảm hứng từ bộ cờ Lewis, với bề mặt gợi chất ngà hoặc đá cũ. Nghiệm thu mẫu sản xuất sẽ xét riêng ngoại hình, vật liệu và chuyển động. Proxy M1 là mốc đối chiếu cho động tác hậu dùng ngai theo ADR-010.
 
-**Tại cổng M2.** Chủ dự án xem mẫu thực từ nhiều góc, ở tốc độ thường và chậm. SPEC §12.2 đề xuất từng tiêu chí mỹ thuật đạt ít nhất 4/5. Ngưỡng điểm còn chờ chủ dự án chốt. Hồ sơ M1 có phép đo chân trụ, hai tay, điểm chạm và tâm ô trên proxy. [Bảng ảnh tiếp xúc của proxy](../../validation/m1/contacts.jpg) · [Kết quả đo](../validation/M1.md)
+**Tại cổng M2.** Chủ dự án xem mẫu thực từ nhiều góc, ở tốc độ thường và chậm. SPEC §12.2 đề xuất từng tiêu chí mỹ thuật đạt ít nhất 4/5. Chủ dự án sẽ quyết định ngưỡng điểm sau khi xem mẫu sản xuất M2. Hồ sơ M1 có phép đo chân trụ, hai tay, điểm chạm và tâm ô trên proxy. [Bảng ảnh tiếp xúc của proxy](../../validation/m1/contacts.jpg) · [Kết quả đo](../validation/M1.md)
+
+<a id="adr-003"></a>
 
 ## ADR-003 · Tên sản phẩm, phát hành và quyền sử dụng
 
 Chủ dự án xác nhận dùng `Wizard Chess Lab` làm tên nội bộ và để mở việc phát hành, thương mại hóa. Tên công khai, mục đích phát hành hoặc thương mại và quyền sử dụng tài nguyên khi phân phối cần được xác định trước khi phát hành. Hồ sơ nguồn gốc, giấy phép và yêu cầu ghi công của từng tài nguyên thuộc SPEC §6.6 và §15. [Giao diện lab](../../web-preview/lab.html) · [Yêu cầu về phát hành](../SPEC.md)
+
+<a id="adr-004"></a>
 
 ## ADR-004 · Nhà cung cấp AI và chi phí
 
@@ -31,6 +39,8 @@ Chủ dự án xác nhận dùng `Wizard Chess Lab` làm tên nội bộ và đ�
 **Quyết định của chủ dự án cho sản xuất.** Codex được chọn Blender, Meshy qua MCP hoặc công cụ khác theo chất lượng đầu ra trong phạm vi công việc được giao. Chủ dự án cho phép dùng credit và thử lại theo nhu cầu, không đặt trần và không cần xin duyệt từng lượt, kể cả kiểm tra tương thích. Ghi nguồn gốc, quyền sử dụng, tác vụ, bản xuất và chi phí thực tế có thể xác định vào hồ sơ sản xuất. Việc nghiệm thu tài nguyên và mở milestone vẫn thuộc chủ dự án. [Quy trình tài nguyên trong SPEC §6](../SPEC.md)
 
 **Kiểm tra kết nối ngày 05/12/2026.** Meshy trả lời truy vấn chỉ đọc `get_balance`. Blender MCP có mặt trong phiên, nhưng `get_addon_status` báo chưa kết nối được `localhost:9876`. Blender CLI 4.5.9 đã có bằng chứng xuất GLB tại M1. Lần rà soát ADR chỉ kiểm tra kết nối, chưa thử tạo model hoặc rig qua MCP.
+
+<a id="adr-005"></a>
 
 ## ADR-005 · Cách di chuyển của từng quân
 
@@ -47,9 +57,13 @@ Chủ dự án giữ mở phong cách của các quân còn lại và sẽ duy�
 
 Luật xác định ô xuất phát, ô đích và quân bị ăn. Phần trình diễn chọn chuyển động trong các ràng buộc đó. Mỗi lần duyệt kiểu di chuyển có thể ghi ngay tại bảng này. Thay đổi ảnh hưởng đến luật, hợp đồng dùng chung hoặc tiêu chí nghiệm thu vẫn theo quy trình ADR của dự án. [SPEC §3.1, §5.3 và §7.5](../SPEC.md)
 
+<a id="adr-006"></a>
+
 ## ADR-006 · Chính sách hòa của MVP
 
 Chủ dự án chọn chính sách hòa tự động theo SPEC §3.1 cho MVP M3. Ván kết thúc khi thế cờ xuất hiện lần thứ ba hoặc khi mỗi bên đã đi 50 nước liên tiếp mà không có quân tốt nào di chuyển và không có quân nào bị ăn. Người chơi không cần yêu cầu hòa. SPEC cũng yêu cầu xử lý pat và thiếu vật chất theo bộ máy luật cờ. Lab M1 chỉ trình diễn fixture `d6e5`. Kiểm chứng luật, lịch sử lặp thế và ưu tiên chiếu hết thuộc `GAME-04` và `T-11` ở M3. [Quy định luật và bài thử](../SPEC.md) · [Phạm vi fixture M1](../validation/M1.md)
+
+<a id="adr-007"></a>
 
 ## ADR-007 · Thiết bị, trình duyệt và ngôn ngữ
 
@@ -57,15 +71,21 @@ Chủ dự án chọn chính sách hòa tự động theo SPEC §3.1 cho MVP M3.
 
 **Chủ dự án chọn Windows và Chrome trên máy tính cho bản đầu, với giao diện tiếng Việt.** Cấu hình phần cứng tối thiểu và độ phân giải hỗ trợ sẽ được chốt sau khi đo. Tiếng Anh và các trình duyệt khác còn mở. Quy tắc dùng tiếng Việt cho tài liệu hệ thống áp dụng độc lập với ngôn ngữ giao diện. [Quy ước tài liệu](../../AGENTS.md)
 
+<a id="adr-008"></a>
+
 ## ADR-008 · Ngân sách tải và mức chi tiết
 
 SPEC §10 đề xuất dùng chung hình học, texture và clip khi phù hợp, đồng thời giữ bộ xương và trạng thái phát hoạt ảnh riêng cho từng quân. Các mức số tam giác, kích thước texture và FPS trong SPEC là mục tiêu khởi điểm. M1 đã đo chuyển động của một cặp proxy. Bài `T-16` dành cho hiệu năng toàn bàn ở M3. [Phạm vi phép đo M1](../validation/M1.md) · [Ngân sách và bài thử hiệu năng](../SPEC.md)
 
 **Chủ dự án chốt cách xác lập ngân sách.** Đo dung lượng tải, bộ nhớ và hiệu năng của cặp hậu–mã trên mẫu M2, sau đó đo toàn bàn 32 quân ở M3 rồi mới chốt ngân sách tải, bộ nhớ và ngưỡng chuyển LOD. Ghi cấu hình máy, trình duyệt, độ phân giải và chế độ chất lượng cùng số đo để so sánh. Ngưỡng phần cứng của bản đầu còn chờ theo ADR-007.
 
+<a id="adr-009"></a>
+
 ## ADR-009 · Bối cảnh và các chế độ mở rộng
 
 **Chủ dự án sẽ quyết định bối cảnh sau khi xem bản phác thảo căn phòng, và quyết định riêng từng chế độ sau khi xem bản mô tả mục tiêu, phạm vi và cách chơi của chế độ đó.** Cảnh phim tham chiếu diễn ra tại bàn trong Đại Sảnh Đường. Phòng sinh hoạt chung trung cổ nguyên tác là hướng mỹ thuật từng được đề xuất cho M4. SPEC phân kỳ môi trường ở `VIS-05` và các chế độ chơi trực tuyến, điều khiển bằng giọng nói, phát lại toàn ván ở `GAME-10/11` cho M5. Nút phát lại trên lab hiện chỉ phát lại cảnh hậu ăn mã. [Phạm vi sản phẩm](../SPEC.md) · [Điều khiển đã tích hợp](../validation/M2-UX-02.md)
+
+<a id="adr-010"></a>
 
 ## ADR-010 · Tham chiếu và chuyển động hậu dùng ngai
 
