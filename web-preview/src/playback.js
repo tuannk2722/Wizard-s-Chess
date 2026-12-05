@@ -21,6 +21,12 @@ export class Playback {
     this.sample(this.time)
   }
 
+  skip() {
+    this.playing = false
+    this.time = this.duration
+    this.sample(this.time, { clearDebris: true })
+  }
+
   play() {
     if (this.time >= this.duration) this.reset()
     if (!this.started) {

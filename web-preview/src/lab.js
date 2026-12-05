@@ -92,11 +92,11 @@ async function start() {
   const qa = new URLSearchParams(window.location.search).has('qa')
   const events = []
   let renderIntervalMs = 0
-  const clock = new Playback(duration, impact, time => {
+  const clock = new Playback(duration, impact, (time, { clearDebris = false } = {}) => {
     action.paused = false
     mixer.setTime(time)
     intact.visible = time < impact
-    fragments.visible = !intact.visible
+    fragments.visible = !intact.visible && !clearDebris
     const u = Math.min(1, Math.max(0, (time-impact)/.48))
     const tip = 1 - (1-u)**2
     const spread = THREE.MathUtils.smoothstep(u,.16,1)
@@ -120,11 +120,14 @@ async function start() {
     if (qa) events.push({ id, time, next, socket:location('ImpactSocket'), wallMs:performance.now(), renderIntervalMs })
   })
   function update() {
+    const playLabel = clock.time === duration ? 'Phát lại' : clock.started && !clock.playing ? 'Tiếp tục' : 'Phát'
+    if ($('#play').textContent !== playLabel) $('#play').textContent = playLabel
     status.textContent = (clock.playing ? 'Đang phát' : clock.time===duration ? 'Đã phát hết' : 'Đã dừng') +
       ' · Hậu dùng ngai · Va chạm trong lượt: ' + Number(clock.fired)
   }
   $('#play').onclick = () => { clock.play(); update() }
   $('#stop').onclick = () => { clock.playing = false; update() }
+  $('#skip').onclick = () => { clock.skip(); update() }
   $('#reset').onclick = () => { clock.reset(); update() }
   $('#seek').max = manifest.frames
   $('#seek').oninput = () => {
