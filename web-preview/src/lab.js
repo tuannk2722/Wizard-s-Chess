@@ -40,11 +40,11 @@ async function start() {
   orbit.maxDistance = 1.1
   orbit.maxPolarAngle = Math.PI*.48
   orbit.enablePan = false
-  const views = { default:[.20,.13,-.09], near:[.18,.096,-.088], top:[0,.86,.001],
+  const views = { default:[.21,.145,-.10], near:[.196,.105,-.091], top:[0,.86,.001],
     front:[-.19,.09,-.19], side:[.165,.084,-.165], back:[.19,.09,.19] }
   function view() {
     if ($('#view').value === 'top') orbit.target.set(0,0,0)
-    else orbit.target.set(.003,$('#view').value === 'near' ? .041 : .033,-.066)
+    else orbit.target.set(-.006,$('#view').value === 'near' ? .043 : .037,-.066)
     camera.position.copy(orbit.target).add(new THREE.Vector3(...views[$('#view').value]))
     orbit.update()
   }
@@ -73,7 +73,7 @@ async function start() {
   const intact = node('KnightIntact')
   const fragments = node('KnightFragments')
   const origins = fragments.children.map(part => part.position.clone())
-  const landingAngles = fragments.children.map((_,i) => (i%2 ? 1 : -1)*.75)
+  const landingAngles = fragments.children.map((_,i) => -1.15 + (i%4)*.25)
   const landingHeights = fragments.children.map((part,i) => {
     const vertices = part.geometry.attributes.position
     const angle = landingAngles[i]
@@ -97,13 +97,21 @@ async function start() {
     mixer.setTime(time)
     intact.visible = time < impact
     fragments.visible = !intact.visible
-    const u = Math.min(1, Math.max(0, (time-impact)/.45))
+    const u = Math.min(1, Math.max(0, (time-impact)/.48))
+    const tip = 1 - (1-u)**2
+    const spread = THREE.MathUtils.smoothstep(u,.16,1)
     fragments.children.forEach((part, index) => {
       part.position.copy(origins[index])
-      part.position.x += (index%2 ? 1 : -1)*square*(.51+.08*index)*u
-      part.position.y = THREE.MathUtils.lerp(origins[index].y,landingHeights[index],u) +
-        square*.35*Math.sin(Math.PI*u)
-      part.rotation.z = u*landingAngles[index]
+      // The knight first tips as one figure in the direction of the sweep.
+      const angle = -tip*.78
+      const origin = origins[index]
+      part.position.x = origin.x*Math.cos(angle) - origin.y*Math.sin(angle) +
+        square*(.30*tip + .052*index*spread)
+      const tiltedHeight = origin.x*Math.sin(angle) + origin.y*Math.cos(angle)
+      part.position.y = THREE.MathUtils.lerp(tiltedHeight,landingHeights[index],spread) +
+        square*.16*Math.sin(Math.PI*u)
+      part.position.z += square*((index%3)-1)*.35*spread
+      part.rotation.z = THREE.MathUtils.lerp(angle,landingAngles[index],spread)
     })
     const frame = time * manifest.sourceFps
     $('#seek').value = frame
@@ -137,6 +145,14 @@ async function start() {
   })
   if (qa) window.labTest = {
     location, events, clock, clip, intact, fragments, camera,
+    rimDistance(name) {
+      const rim = node('BackRim')
+      rim.geometry.computeBoundingBox()
+      const point = rim.worldToLocal(new THREE.Vector3(...location(name)))
+      const top = point.clone().clamp(rim.geometry.boundingBox.min,rim.geometry.boundingBox.max)
+      top.y = rim.geometry.boundingBox.max.y
+      return top.distanceTo(point)
+    },
     capture() {
       renderer.render(scene, camera)
       return canvas.toDataURL('image/png').split(',')[1]
@@ -147,7 +163,7 @@ async function start() {
       muzzle.geometry.computeBoundingBox()
       const box = muzzle.geometry.boundingBox
       const surface = socket.clone().clamp(box.min, box.max)
-      surface.z = box.min.z // Blender +Y face of the muzzle
+      surface.x = box.min.x // The chair arrives from the knight's left.
       return muzzle.localToWorld(surface).distanceTo(new THREE.Vector3(...location('ImpactSocket')))
     }
   }

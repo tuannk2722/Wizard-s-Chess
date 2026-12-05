@@ -1,55 +1,60 @@
 ﻿Info: Saved as "m1-proxy.blend"
 INFO Draco mesh compression is available, use library at D:\Wizard's Chess\.local-tools\blender-4.5.9-windows-x64\4.5\scripts\addons_core\io_scene_gltf2\extern_draco.dll
-05:05:43 | INFO: Starting glTF 2.0 export
-05:05:43 | INFO: Extracting primitive: Sphere.001
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Sphere.002
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Cube.012
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Cube.013
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Sphere.004
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Cube.014
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Cube.015
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Sphere
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Cube.011
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Cube.010
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Cube.009
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Sphere.003
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Sphere.005
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Sphere.006
-05:05:43 | INFO: Primitives created: 3
-05:05:43 | INFO: Extracting primitive: Cube.002
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Cube.001
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Cube.004
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Cube.005
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Cube.007
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Cube.008
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Cube.003
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Cube.006
-05:05:43 | INFO: Primitives created: 1
-05:05:43 | INFO: Extracting primitive: Cube
-05:05:43 | INFO: Primitives created: 1
-05:05:44 | INFO: Finished glTF 2.0 export in 0.6077330112457275 s
+12:12:24 | INFO: Starting glTF 2.0 export
+12:12:24 | INFO: Extracting primitive: Sphere.001
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Sphere.002
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Cube.012
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Cube.013
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Sphere.004
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Cube.014
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Cube.015
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Sphere
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Cube.011
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Cube.010
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Cube.009
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Sphere.003
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Sphere.005
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Sphere.006
+12:12:24 | INFO: Primitives created: 4
+12:12:24 | INFO: Extracting primitive: Cube.002
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Cube.001
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Cube.004
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Cube.005
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Cube.007
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Cube.008
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Cube.003
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Cube.006
+12:12:24 | INFO: Primitives created: 1
+12:12:24 | INFO: Extracting primitive: Cube
+12:12:24 | INFO: Primitives created: 1
+12:12:25 | INFO: Finished glTF 2.0 export in 0.6494560241699219 s
 
 Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
-Read blend: "D:\Wizard's Chess\validation\latest\blender\scenes\m1-proxy.blend"
+Read blend: "D:\Wizard's Chess\validation\latest\revision\blender\scenes\m1-proxy.blend"
+
+Blender quit
+PASS first mesh contact at source frame 70: [('Pillar_R', 'Muzzle'), ('Pillar_R.001', 'ForelegL'), ('Pillar_R.001', 'Horse')]
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Read blend: "D:\Wizard's Chess\blender\scenes\m1-proxy.blend"
 
 Blender quit

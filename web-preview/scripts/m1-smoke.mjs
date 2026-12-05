@@ -40,7 +40,8 @@ try {
       return Math.abs(bottom)
     })
     clock.seek(70/30)
-    return {rows,gap:impactGap(),maxFragmentFloorError:Math.max(...floorErrors),tracks:clip.tracks.map(t=>t.name)}
+    const rimErrors = ['Grip_L','Grip_R'].map(name=>window.labTest.rimDistance(name))
+    return {rows,gap:impactGap(),rimErrors,maxFragmentFloorError:Math.max(...floorErrors),tracks:clip.tracks.map(t=>t.name)}
   },Object.keys(reference[0]))
   assert.ok(samples.tracks.some(n=>n.startsWith('ThroneRoot.')))
   assert.ok(samples.tracks.some(n=>n.startsWith('Fore_L.')))
@@ -54,11 +55,34 @@ try {
   const {rows} = samples
   const s = manifest.squareMeters
   const measured = (fn,first,last) => rows.slice(first,last+1).map((row,i)=>({frame:first+i,value:fn(row,first+i)/s}))
+  // Front of the queen's face versus the e5 target, projected onto the board.
+  function facing(frame) {
+    const {FaceFront,FaceCenter} = rows[frame]
+    const dx = FaceFront[0]-FaceCenter[0], dz = FaceFront[2]-FaceCenter[2]
+    const tx = .5*s-FaceCenter[0], tz = -.5*s-FaceCenter[2]
+    return (dx*tx + dz*tz)/(Math.hypot(dx,dz)*Math.hypot(tx,tz))
+  }
+  function sweptDegrees(from,to) {
+    const angles = rows.slice(from,to+1).map(({ImpactSocket,ThroneRoot})=>
+      Math.atan2(ImpactSocket[2]-ThroneRoot[2],ImpactSocket[0]-ThroneRoot[0]))
+    return angles.slice(1).reduce((sum,angle,i)=>{
+      const delta = angle-angles[i]
+      return sum+Math.atan2(Math.sin(delta),Math.cos(delta))*180/Math.PI
+    },0)
+  }
+  const motion = {facingAtStart:facing(0),facingAtImpact:facing(70),
+    sweepDegrees:sweptDegrees(61,70),followThroughDegrees:sweptDegrees(70,77)}
+  assert.ok(motion.facingAtStart>.95 && motion.facingAtImpact>.8)
+  assert.ok(distance(rows[20].QueenRoot,[.5*s,0,-.5*s]) < distance(rows[0].QueenRoot,[.5*s,0,-.5*s]))
+  assert.ok(motion.sweepDegrees < -90 && motion.followThroughDegrees < -25)
+  peak('topRim',[{frame:70,value:Math.max(...samples.rimErrors)/s}],.001)
   peak('BlenderBrowser',measured((row,f)=>Math.max(...Object.keys(row).map(n=>distance(row[n],reference[f][n]))),0,120),.001)
   for (const side of ['L','R']) {
     peak('grip'+side,measured(row=>distance(row['Fore_'+side],row['Grip_'+side]),32,102),.03)
     const foot = 'Sole_'+side
-    const intervals = side==='L' ? [[0,32],[44,79],[91,102],[111,120]] : [[0,44],[54,91],[102,111]]
+    const steps = manifest.steps[side]
+    const intervals = steps.map(([first],i)=>[i ? steps[i-1][1] : 0,first])
+    intervals.push([steps.at(-1)[1],manifest.frames])
     peak('foot'+side,intervals.flatMap(([a,b])=>measured(row=>distance(row[foot],rows[a][foot]),a,b)),.02)
   }
   peak('supportFoot',measured(row=>Math.abs(Math.min(row.Sole_L[1],row.Sole_R[1])-.035*s),0,120),.001)
@@ -130,9 +154,9 @@ try {
   await page.waitForFunction(p=>window.labTest.camera.position.toArray().some((v,i)=>Math.abs(v-p[i])>.001),rotated)
   await page.click('#camera')
   assert.ok(distance(original,await cameraPosition())<1e-6)
-  const sheetFrames = [0,20,32,49,61,70,79,102,120]
+  const sheetFrames = [0,20,32,51,61,67,70,77,102,120]
   const sheet = []
-  for (const view of ['default','side','front','back','near']) {
+  for (const view of ['default','side','front','back','near','top']) {
     await page.selectOption('#view',view)
     const video = []
     for (const f of (['default','side'].includes(view) ? Array.from({length:121},(_,i)=>i) : sheetFrames)) {
@@ -146,13 +170,26 @@ try {
     if (video.length===121) encode(['-f','image2pipe','-framerate','30','-i','pipe:0','-vf',
       'pad=ceil(iw/2)*2:ceil(ih/2)*2','-c:v','libx264','-pix_fmt','yuv420p',resolve(out,view+'.mp4')],Buffer.concat(video))
   }
-  encode(['-f','image2pipe','-i','pipe:0','-vf','scale=225:-1,tile=9x5','-frames:v','1',resolve(out,'contacts.jpg')],Buffer.concat(sheet))
+  encode(['-f','image2pipe','-i','pipe:0','-vf','scale=225:-1,tile=10x6','-frames:v','1',resolve(out,'contacts.jpg')],Buffer.concat(sheet))
+  const overhead = []
+  for (const frame of [61,65,68,70,73,77]) {
+    const png = await page.evaluate(f=>{
+      const {clock,camera,capture} = window.labTest
+      clock.seek(f/30)
+      camera.position.set(-.025,.44,-.049)
+      camera.lookAt(-.025,0,-.05)
+      return capture()
+    },frame)
+    overhead.push(Buffer.from(png,'base64'))
+  }
+  encode(['-f','image2pipe','-i','pipe:0','-vf','crop=ih:ih,scale=270:270,tile=3x2','-frames:v','1',
+    resolve(out,'sweep.jpg')],Buffer.concat(overhead))
   await page.route('**/assets/m1/proxy.glb',r=>r.fulfill({status:404,body:''}))
   await page.reload()
   await page.getByRole('status').filter({hasText:/Lỗi tài nguyên.*404/}).waitFor()
   await page.screenshot({path:resolve(out,'missing.png')})
   assert.deepEqual(pageErrors,[])
-  await writeFile(resolve(out,'results.json'),JSON.stringify({browser:browser.version(),metrics,sequence,cases,tracks:samples.tracks},null,2)+'\n')
+  await writeFile(resolve(out,'results.json'),JSON.stringify({browser:browser.version(),motion,metrics,sequence,cases,tracks:samples.tracks},null,2)+'\n')
   console.log('PASS T-01, T-02 numeric checks, T-03 and lab controls')
 } finally {
   await browser?.close()

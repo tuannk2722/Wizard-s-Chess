@@ -1,25 +1,35 @@
 {
   "browser": "158.0.8127.108",
+  "motion": {
+    "facingAtStart": 0.999999999999997,
+    "facingAtImpact": 0.8839099145508915,
+    "sweepDegrees": -127.92087039289572,
+    "followThroughDegrees": -52.079113911096705
+  },
   "metrics": {
+    "topRim": {
+      "frame": 70,
+      "value": 1.1641532298341714e-8
+    },
     "BlenderBrowser": {
-      "frame": 29,
-      "value": 0.0000029995704051327717
+      "frame": 31,
+      "value": 0.0000033683526970340576
     },
     "gripL": {
-      "frame": 58,
-      "value": 0.00008378067839728499
+      "frame": 95,
+      "value": 0.0000687936091346696
     },
     "footL": {
-      "frame": 98,
-      "value": 3.8805108226592984e-8
+      "frame": 99,
+      "value": 2.3081387840328483e-7
     },
     "gripR": {
-      "frame": 58,
-      "value": 0.00008378728690623876
+      "frame": 97,
+      "value": 0.01001946260202987
     },
     "footR": {
-      "frame": 82,
-      "value": 5.432712190217894e-8
+      "frame": 57,
+      "value": 2.397533395686841e-7
     },
     "supportFoot": {
       "frame": 0,
@@ -27,7 +37,7 @@
     },
     "impactSurface": {
       "frame": 70,
-      "value": 2.5848931837413594e-8
+      "value": 9.045155966544908e-7
     },
     "settledFragments": {
       "frame": 120,
@@ -40,51 +50,51 @@
     "poseClosure": {
       "frame": 120,
       "name": "Fore_L",
-      "value": 4.164237942247078e-7
+      "value": 4.281988839384142e-7
     }
   },
   "sequence": [
     {
       "id": 1,
       "time": 2.3333333333333335,
-      "next": 2.3405000000000027,
+      "next": 2.3402500000000015,
       "socket": [
-        0.014726490563023602,
-        0.044099988325247266,
-        -0.045273508491952094
+        0.0190752228869,
+        0.04410002421493671,
+        -0.031803174258892106
       ],
-      "wallMs": 5738.699999999255,
-      "renderIntervalMs": 16.699999999999818,
+      "wallMs": 5814.79999999702,
+      "renderIntervalMs": 16.5,
       "speed": "0.5",
-      "delayMs": 14.333333333338416
+      "delayMs": 13.833333333336029
     },
     {
       "id": 2,
       "time": 2.3333333333333335,
-      "next": 2.3488999999999995,
+      "next": 2.348700000000001,
       "socket": [
-        0.014726490563023602,
-        0.044099988325247266,
-        -0.045273508491952094
+        0.0190752228869,
+        0.04410002421493671,
+        -0.031803174258892106
       ],
-      "wallMs": 11518.099999999627,
-      "renderIntervalMs": 16.69999999999891,
+      "wallMs": 11578.19999999553,
+      "renderIntervalMs": 16.700000000000728,
       "speed": "1",
-      "delayMs": 15.566666666666062
+      "delayMs": 15.366666666667417
     },
     {
       "id": 3,
       "time": 2.3333333333333335,
-      "next": 2.3654000000000024,
+      "next": 2.365399999999998,
       "socket": [
-        0.014726490563023602,
-        0.044099988325247266,
-        -0.045273508491952094
+        0.0190752228869,
+        0.04410002421493671,
+        -0.031803174258892106
       ],
-      "wallMs": 14583.400000000373,
-      "renderIntervalMs": 16.600000000000364,
+      "wallMs": 14527.39999999851,
+      "renderIntervalMs": 16.599999999998545,
       "speed": "2",
-      "delayMs": 16.033333333334454
+      "delayMs": 16.033333333332234
     }
   ],
   "cases": {
@@ -95,12 +105,12 @@
       "time": 2.3333333333333335,
       "next": 3,
       "socket": [
-        0.014726490563023602,
-        0.044099988325247266,
-        -0.045273508491952094
+        0.0190752228869,
+        0.04410002421493671,
+        -0.031803174258892106
       ],
-      "wallMs": 15429.099999999627,
-      "renderIntervalMs": 16.80000000000109
+      "wallMs": 15376.69999999553,
+      "renderIntervalMs": 16.5
     },
     "reset": [
       true,
@@ -110,7 +120,9 @@
   },
   "tracks": [
     "FootGoal_L.position",
+    "FootGoal_L.quaternion",
     "FootGoal_R.position",
+    "FootGoal_R.quaternion",
     "HandGoal_L.position",
     "HandGoal_R.position",
     "QueenRoot.position",
@@ -119,6 +131,12 @@
     "Torso.position",
     "Torso.quaternion",
     "Torso.scale",
+    "FaceCenter.position",
+    "FaceCenter.quaternion",
+    "FaceCenter.scale",
+    "FaceFront.position",
+    "FaceFront.quaternion",
+    "FaceFront.scale",
     "Upper_L.position",
     "Upper_L.quaternion",
     "Upper_L.scale",
@@ -149,6 +167,9 @@
     "Sole_R.position",
     "Sole_R.quaternion",
     "Sole_R.scale",
+    "SweepPivot.position",
+    "SweepPivot.quaternion",
+    "HandlePath.position",
     "ThroneRoot.position",
     "ThroneRoot.quaternion"
   ]

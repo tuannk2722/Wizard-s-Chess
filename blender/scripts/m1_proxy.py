@@ -69,8 +69,11 @@ for side, sign in [("L",-1), ("R",1)]:
     shape("Rail_"+side, (x,0,.49), (.065,.48,.07), gold, chair)
     for y in [-.19,.19]:
         shape("Pillar_"+side, (x,y,.245), (.065,.065,.49), wood, chair)
-    empty("Grip_"+side, chair, (x,.055,.535))
-socket = empty("ImpactSocket", chair, (0,-.25,.87))
+    empty("Grip_"+side, chair, (.17-sign*.14,-.21,.87))
+# The unheld end sweeps into the knight. Both wrists stay on the top moulding.
+empty("ImpactSocket", chair, (.3425,-.19,0))
+for child in chair.children:
+    child.location -= Vector((0,-.21,.87))*S
 
 knight = empty("KnightIntact", field)
 parts = empty("KnightFragments", field)
@@ -107,6 +110,8 @@ def bone(name, head, tail, parent=None):
 
 bone("QueenRoot",(0,0,0),(0,0,.1))
 bone("Torso",(0,0,.60),(0,0,1.02),"QueenRoot")
+bone("FaceCenter",(0,0,1.10),(0,.13,1.10),"Torso")
+bone("FaceFront",(0,.13,1.10),(0,.14,1.10),"FaceCenter")
 for side, sign in [("L",-1), ("R",1)]:
     x = .295*sign
     bone("Upper_"+side,(x,0,.96),(x,-.10,.60),"Torso")
@@ -127,8 +132,10 @@ def skin(obj, joint):
 
 for name,pos,size,mat,rounded in [
     ("Robe",(0,0,.77),(.49,.29,.43),red,1), ("Mantle",(0,0,.91),(.58,.28,.17),rose,1),
-    ("Face",(0,0,1.10),(.27,.24,.28),rose,1), ("Crown",(0,0,1.235),(.30,.26,.075),gold,0)]:
+    ("Nose",(0,.113,1.105),(.075,.099,.09),rose,1), ("Face",(0,0,1.10),(.27,.24,.28),rose,1), ("Crown",(0,0,1.235),(.30,.26,.075),gold,0)]:
     skin(shape(name,pos,size,mat,rig,rounded),"Torso")
+for x in [-.063,.063]:
+    skin(shape("Eye",(x,.102,1.145),(.032,.024,.021),wood,rig,1),"Torso")
 for x in [-.10,0,.10]:
     skin(shape("Fleur",(x,0,1.29),(.055,.11,.095),gold,rig),"Torso")
 for side in ["L","R"]:
@@ -170,43 +177,104 @@ def target(name, joint):
     return obj
 
 
-# Frame, chair Y/Z/pitch, pelvis Y/Z. Local +Y points from e5 towards d6.
+# Local +Y runs from e5 toward d6. The queen's face starts along -Y.
+# Pose fields: frame, pelvis x/y, height, heading in degrees, torso inclination.
 poses = [
-    (0,D,0,0,D,.47),(8,D,0,0,D+.055,.49),(20,D,0,0,D+.31,.83),
-    (32,D,0,0,D+.31,.82),(49,1.06,.28,.27,1.40,.84),
-    (61,1.00,.35,-.08,1.33,.80),(70,0,.42,.90,1.12,.77),
-    (79,.95,.33,1.00,1.05,.75),(95,.18,.15,.10,.55,.80),
-    (102,0,0,0,.33,.81),(110,0,0,0,.24,.76),(120,0,0,0,0,.47)]
-# The foremost corner of BackRim meets the actual flat Muzzle face.
-theta = .90
-hit_y = .36 - (-.25*math.cos(theta)-.87*math.sin(theta))
-poses[6] = (70,hit_y,.735-(-.25*math.sin(theta)+.87*math.cos(theta)),theta,1.12,.77)
-for f,y,z,angle,hip,height in poses:
-    key(chair,"location",f,Vector((0,y,z))*S)
-    key(chair,"rotation_euler",f,(angle,0,0))
-    key(rig.pose.bones["QueenRoot"],"location",f,(0,0,-hip*S))
-    key(rig.pose.bones["Torso"],"location",f,(0,(height-.60)*S,0))
+    (0,0,D,.47,180,0),(8,0,1.27,.49,180,5),(13,-.06,.95,.79,180,2),(17,-.29,.78,.86,180,0),(20,-.50,.83,.88,187,0),(26,-.79,1.01,.92,243,4),
+    (32,-.70,1.38,.90,295,12),(42,-.64,1.43,.88,303,7),
+    (51,-.45,1.35,.83,365,5),(61,-.45,1.34,.80,410,9),
+    (65,-.45,1.34,.79,445,9),(70,-.45,1.34,.78,532,8),
+    (77,-.46,1.32,.79,569,6),(83,-.46,1.31,.80,571,5),
+    (94,-.64,.68,.86,636,9),(99,-.66,.32,.89,643,10),(102,-.67,.13,.86,647,10),
+    (106,-.76,-.34,.88,581,4),(110,-.47,-.52,.85,550,3),
+    (114,-.12,-.45,.81,540,2),(117,-.02,-.20,.66,540,0),(120,0,0,.47,540,0)]
+root = rig.pose.bones["QueenRoot"]
+torso = rig.pose.bones["Torso"]
+root.rotation_mode = torso.rotation_mode = "XYZ"
+for f,x,y,height,yaw,lean in poses:
+    key(root,"location",f,Vector((x,0,-y))*S)
+    key(root,"rotation_euler",f,(0,math.radians(yaw),0))
+    key(torso,"location",f,(0,(height-.60)*S,0))
+    key(torso,"rotation_euler",f,(-math.radians(lean),0,0))
+
+# Rotate the grip about a vertical pivot: the free end travels around the body,
+# including between authored poses. Pitch tips the seat outward before the sweep.
+pivot = empty("SweepPivot",field)
+handle = empty("HandlePath",pivot)
+path = [
+    # frame, pivot x/y, grip radius, height, orbit angle, chair yaw, pitch
+    (0,0,D,.21,.87,0,180,0),(8,0,1.27,.21,.87,0,180,0),
+    (32,0,1.27,.21,.87,0,180,0),
+    (37,-.32,1.35,.36,1.09,-65,180,-35),
+    (42,-.47,1.55,.49,1.09,-54,140,-48),
+    (51,-.45,1.35,.38,.99,5,185,-76),
+    (61,-.45,1.34,.39,.94,52,232,-86),
+    (65,-.45,1.34,.38,.86,94,274,-89),
+    (70,-.45,1.34,.32,.755,180,360,-90),
+    (77,-.46,1.32,.37,.75,232,412,-86),
+    (83,-.46,1.31,.37,.73,235,415,-83),
+    (94,-.56,.70,.36,1.01,290,482,-54),(97,-.23,.50,.32,1.13,314,523,-28),
+    (99,-.10,.30,.24,1.08,328,536,-7),
+    (102,0,0,.21,.87,360,540,0),(120,0,0,.21,.87,360,540,0)]
+for f,x,y,radius,height,orbit,yaw,pitch in path:
+    key(pivot,"location",f,Vector((x,y,height))*S)
+    key(pivot,"rotation_euler",f,(0,0,math.radians(orbit)))
+    key(handle,"location",f,Vector((0,radius,0))*S)
+    key(chair,"rotation_euler",f,(math.radians(pitch),0,math.radians(yaw)))
+chair.constraints.new("COPY_LOCATION").target = handle
+
+def stance(frame, side, forward):
+    scene.frame_set(frame)
+    return root.matrix @ Vector((side*S,0,-forward*S))
+
+# Place one foot at a time. Same position on both ends of each planted interval.
+steps = {
+    "L":[(7,16),(24,32),(39,48),(56,65),(72,79),(85,92),(99,105),(110,120)],
+    "R":[(16,24),(32,39),(48,56),(65,72),(79,85),(92,99),(105,110)]}
 for side,sign in [("L",-1),("R",1)]:
     hand = target("HandGoal_"+side,"Fore_"+side)
-    for f,y,z in [(0,D+.21,.56),(20,D+.40,.73),(32,D+.055,.535),
-                  (102,.055,.535),(110,.34,.71),(120,.21,.56)]:
-        key(hand,"location",f,Vector((sign*.31,y,z))*S)
+    for f,height in [(0,.56),(8,.58),(20,.72),(28,.79),(102,.86),(110,.70),(120,.56)]:
+        if side == "R" and f in (0,8,120):
+            scene.frame_set(f)
+            pos = torso.matrix @ (Vector((.167,.49,-.055))*S)
+        else:
+            pos = stance(f,sign*.31,.31)
+            pos.z = height*S
+        key(hand,"location",f,pos)
     lock = hand.constraints.new("COPY_LOCATION")
     lock.target = bpy.data.objects["Grip_"+side]
-    for f,weight in [(0,0),(26,0),(32,1),(102,1),(110,0),(120,0)]:
+    for f,weight in [(0,0),(20,0),(32,1),(102,1),(110,0),(120,0)]:
         key(lock,"influence",f,weight)
     foot = target("FootGoal_"+side,"Shin_"+side)
-    sole = rig.pose.bones["Sole_"+side].constraints.new("COPY_LOCATION")
-    sole.target = foot
-    # Alternating planted steps before and after impact.
-    first, landing = (32,44) if sign<0 else (44,54)
-    second, planted = (79,91) if sign<0 else (91,102)
-    last, rest = (102,111) if sign<0 else (111,120)
-    for f,y,h in [(0,D+.18,0),(first,D+.18,0),((first+landing)//2,D+.06,.08),
-                  (landing,1.30,0),(second,1.30,0),
-                  ((second+planted)//2,.89,.12),(planted,.48,0),
-                  (last,.48,0),((last+rest)//2,.31,.06),(rest,.18,0),(120,.18,0)]:
-        key(foot,"location",f,Vector((sign*.15,y,.035+h))*S)
+    rig.pose.bones["Sole_"+side].constraints.new("COPY_LOCATION").target = foot
+    rig.pose.bones["Sole_"+side].constraints.new("COPY_ROTATION").target = foot
+    pos = stance(0,sign*.15,.42)
+    heading = root.rotation_euler.y
+    pos.z = .035*S
+    key(foot,"location",0,pos)
+    key(foot,"rotation_euler",0,(0,0,heading))
+    for i,(first,last) in enumerate(steps[side]):
+        next_step = steps[side][i+1][0] if i+1 < len(steps[side]) else 120
+        dest_frame = 120 if last >= 110 else (last+next_step)//2
+        dest = stance(dest_frame,sign*.15,.42 if dest_frame == 120 else -.04)
+        key(foot,"rotation_euler",first,(0,0,heading))
+        heading = root.rotation_euler.y
+        key(foot,"rotation_euler",last,(0,0,heading))
+        # Round the chair at its open front before crossing the side posts.
+        if last == 16:
+            dest.y = min(dest.y,.77*S)
+        if last==105:
+            dest.x = -.78*S
+            dest.y = -.40*S
+        dest.z = .035*S
+        key(foot,"location",first,pos)
+        middle = (pos+dest)/2 + Vector((0,0,.085*S))
+        if last == 110:
+            middle.x, middle.y = -.54*S, -.40*S
+        key(foot,"location",(first+last)//2,middle)
+        key(foot,"location",last,dest)
+        pos = dest
+    key(foot,"location",120,pos)
 
 for name,f in [("GripOn",32),("Lifted",49),("WindUp",61),("Impact",70),("ThronePlaced",102),("Complete",120)]:
     scene.timeline_markers.new(name,frame=f)
@@ -238,7 +306,7 @@ for f in range(121):
     row = {}
     for name in ["Grip_L","Grip_R","ImpactSocket","ThroneRoot"]:
         row[name] = point(bpy.data.objects[name].matrix_world.translation)
-    for name in ["QueenRoot","Fore_L","Fore_R","Shin_L","Shin_R","Sole_L","Sole_R","Torso"]:
+    for name in ["QueenRoot","Fore_L","Fore_R","Shin_L","Shin_R","Sole_L","Sole_R","Torso","FaceCenter","FaceFront"]:
         b = rig.pose.bones[name]
         row[name] = point(rig.matrix_world @ (b.tail if name.startswith(("Fore","Shin")) else b.head))
     samples.append(row)
@@ -252,9 +320,10 @@ bpy.ops.export_scene.gltf(filepath=str(assets/"proxy.glb"),export_format="GLB",
 qa = out/"validation/m1"
 qa.mkdir(parents=True,exist_ok=True)
 (qa/"blender-samples.json").write_text(json.dumps(samples,separators=(",",":")))
-manifest = dict(schemaVersion=1,assetId="queen-knight-proxy",assetVersion="0.1.0",
+manifest = dict(schemaVersion=1,assetId="queen-knight-proxy",assetVersion="0.2.0",
     model="proxy.glb",sourceFps=scene.render.fps,squareMeters=S,frames=scene.frame_end,
     events={m.name:m.frame for m in scene.timeline_markers},
     tailLengths={b.name:b.length for b in rig.data.bones if b.name.startswith(("Fore","Shin"))},
+    steps=steps,
     source="blender/scripts/m1_proxy.py",credits=0)
 (assets/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
