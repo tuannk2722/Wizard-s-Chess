@@ -12,6 +12,8 @@ Một dự án cờ vua 3D thời gian thực hoạt động ưu tiên ngoại t
 
 ## Xem và kiểm tra lab M1
 
+Để xem cảnh ở góc quay của M2, chọn **Giao đấu** trong menu **Góc nhìn**. Camera chuyển tới góc chéo ngang bàn trong 0,45 giây. Kéo chuột để tự xoay hoặc nhấn **Đặt lại camera** để trở về góc nghiêng. [Ảnh các khung va chạm và báo cáo CAM-02](docs/validation/M2-CAM-02.md)
+
 Trong `web-preview/`, chạy `npm ci --ignore-scripts --no-fund`, `npm run build` và `npm run dev`. Mở `/lab.html` trên URL loopback của Vite. Nhấn **Phát** để xem hậu rời ngai ở d6. **Tạm dừng** giữ tư thế hiện tại, **Tiếp tục** phát tiếp từ đó. **Bỏ qua** đưa hậu đến tư thế nghỉ tại e5 và dọn mảnh vỡ. **Phát lại** bắt đầu lượt mới, còn **Đặt lại** khôi phục thế ban đầu. Kéo thanh khung hình tới 32 để kiểm tra điểm nắm hoặc 70 để xem tiếp xúc. Kéo chuột trên bàn để xoay, dùng con lăn để thu phóng.
 
 Chạy `npm run smoke:m1` sau build để đối chiếu 121 tư thế trong Chrome, kiểm tra điều khiển và ghi ảnh/video vào `validation/latest/m1/`. Để dựng lại nguồn bằng Blender CLI, dùng lệnh PowerShell ở phần dưới và thay `blender/scripts/smoke_cube.py` bằng `blender/scripts/m1_proxy.py`. Script ghi scene, GLB, manifest và mẫu đo vào thư mục đích. [Hồ sơ nghiệm thu M1](docs/validation/M1.md)
