@@ -41,15 +41,44 @@ async function start() {
   orbit.maxPolarAngle = Math.PI*.48
   orbit.enablePan = false
   const views = { default:[.21,.145,-.10], near:[.196,.105,-.091], top:[0,.86,.001],
-    front:[-.19,.09,-.19], side:[.165,.084,-.165], back:[.19,.09,.19] }
-  function view() {
-    if ($('#view').value === 'top') orbit.target.set(0,0,0)
-    else orbit.target.set(-.006,$('#view').value === 'near' ? .043 : .037,-.066)
-    camera.position.copy(orbit.target).add(new THREE.Vector3(...views[$('#view').value]))
+    front:[-.19,.09,-.19], side:[.165,.084,-.165], back:[.19,.09,.19], battle:[.147,.095,-.133] }
+  let currentView
+  let move
+  function view(animate = false) {
+    const name = $('#view').value
+    const focus = new THREE.Vector3()
+    if (name !== 'top') focus.set(-.006, name === 'near' || name === 'battle' ? .043 : .037, -.066)
+    const offset = new THREE.Vector3(...views[name])
+    const cinematic = name === 'battle' || currentView === 'battle'
+    currentView = name
+    move = null
+    if (animate && cinematic && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const from = new THREE.Spherical().setFromVector3(camera.position.clone().sub(orbit.target))
+      const to = new THREE.Spherical().setFromVector3(offset)
+      // Take the shorter arc even after the viewer has orbited behind the board.
+      const angle = to.theta - from.theta
+      to.theta = from.theta + Math.atan2(Math.sin(angle), Math.cos(angle))
+      move = { start:performance.now(), from, to, origin:orbit.target.clone(), focus }
+    } else {
+      orbit.target.copy(focus)
+      camera.position.copy(focus).add(offset)
+      orbit.update()
+    }
+  }
+  function advanceView(ms) {
+    if (!move) return
+    const {start, from, to, origin, focus} = move
+    const t = THREE.MathUtils.smoothstep(ms - start, 0, 450)
+    const lerp = THREE.MathUtils.lerp
+    orbit.target.lerpVectors(origin, focus, t)
+    camera.position.setFromSphericalCoords(lerp(from.radius,to.radius,t),
+      lerp(from.phi,to.phi,t), lerp(from.theta,to.theta,t)).add(orbit.target)
     orbit.update()
+    if (t === 1) move = null
   }
   view()
-  $('#view').onchange = view
+  orbit.addEventListener('start', () => { move = null })
+  $('#view').onchange = () => view(true)
   $('#camera').onclick = () => { $('#view').value = 'default'; view() }
   const resize = new ResizeObserver(() => {
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false)
@@ -138,6 +167,7 @@ async function start() {
   let previous
   document.addEventListener('visibilitychange', () => { previous = undefined })
   renderer.setAnimationLoop(ms => {
+    advanceView(ms)
     if (clock.playing && previous !== undefined && !document.hidden) {
       renderIntervalMs = ms-previous
       clock.advance(renderIntervalMs/1000 * Number($('#speed').value), $('#loop').checked)

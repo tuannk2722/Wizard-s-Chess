@@ -189,6 +189,43 @@ try {
   await page.waitForFunction(p=>window.labTest.camera.position.toArray().some((v,i)=>Math.abs(v-p[i])>.001),rotated)
   await page.click('#camera')
   assert.ok(distance(original,await cameraPosition())<1e-6)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.selectOption('#view','battle')
+  const battleEnd = await cameraPosition()
+  assert.ok(distance(original,battleEnd)>.02)
+  await page.click('#camera')
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  const positions = await page.evaluate(async () => {
+    const select = document.querySelector('#view')
+    const position = () => window.labTest.camera.position.toArray()
+    select.value = 'battle'
+    select.dispatchEvent(new Event('change'))
+    const points = [position()]
+    const start = performance.now()
+    do {
+      await new Promise(requestAnimationFrame)
+      points.push(position())
+    } while (performance.now()-start < 650)
+    return points
+  })
+  assert.ok(distance(positions[0],original)<1e-6)
+  assert.ok(positions.some(p=>distance(p,original)>.001 && distance(p,battleEnd)>.001))
+  assert.ok(distance(positions.at(-1),battleEnd)<1e-6)
+  const battleFrames = [32,61,70,77,90,120]
+  const battleImages = []
+  for (const frame of battleFrames) {
+    const png = await page.evaluate(f=>{
+      window.labTest.clock.seek(f/30)
+      return window.labTest.capture()
+    },frame)
+    battleImages.push(Buffer.from(png,'base64'))
+  }
+  encode(['-f','image2pipe','-i','pipe:0','-vf','scale=440:-1,tile=3x2','-frames:v','1',
+    resolve(out,'battle.jpg')],Buffer.concat(battleImages))
+  await page.selectOption('#view','top')
+  await page.click('#camera')
+  await page.waitForTimeout(500)
+  assert.ok(distance(original,await cameraPosition())<1e-6)
   const sheetFrames = [0,20,32,51,61,67,70,77,102,120]
   const sheet = []
   for (const view of ['default','side','front','back','near','top']) {
