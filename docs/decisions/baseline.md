@@ -18,7 +18,7 @@ Chủ dự án chọn **web trên máy tính, Vite, Three.js, React, React Three
 
 Chủ dự án chốt hướng mỹ thuật cho hậu và mã ở M2. Cả hai là tượng để bàn nguyên tác lấy cảm hứng từ bộ cờ Lewis, với bề mặt gợi chất ngà hoặc đá cũ. Nghiệm thu mẫu sản xuất sẽ xét riêng ngoại hình, vật liệu và chuyển động. Proxy M1 là mốc đối chiếu cho động tác hậu dùng ngai theo ADR-010.
 
-**Tại cổng M2.** Chủ dự án xem mẫu thực từ nhiều góc, ở tốc độ thường và chậm, đối chiếu hình dáng, tiếp xúc, cảm giác chịu lực và tư thế hồi phục theo SPEC §12.2. Hồ sơ M1 có phép đo chân trụ, hai tay, điểm chạm và tâm ô trên proxy. [Bảng ảnh tiếp xúc của proxy](../../validation/m1/contacts.jpg) · [Kết quả đo](../validation/M1.md)
+**Tại cổng M2.** Chủ dự án xem mẫu thực từ nhiều góc, ở tốc độ thường và chậm. SPEC §12.2 đề xuất từng tiêu chí mỹ thuật đạt ít nhất 4/5. Ngưỡng điểm còn chờ chủ dự án chốt. Hồ sơ M1 có phép đo chân trụ, hai tay, điểm chạm và tâm ô trên proxy. [Bảng ảnh tiếp xúc của proxy](../../validation/m1/contacts.jpg) · [Kết quả đo](../validation/M1.md)
 
 ## ADR-003 · Tên sản phẩm, phát hành và quyền sử dụng
 
