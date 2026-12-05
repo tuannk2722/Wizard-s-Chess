@@ -211,6 +211,50 @@ try {
   assert.ok(distance(positions[0],original)<1e-6)
   assert.ok(positions.some(p=>distance(p,original)>.001 && distance(p,battleEnd)>.001))
   assert.ok(distance(positions.at(-1),battleEnd)<1e-6)
+  const puff = await page.evaluate(() => {
+    const {clock,dust,location} = window.labTest
+    const state = () => dust.children.map(p=>p.position.toArray())
+    clock.seek(69/30)
+    const before = dust.visible
+    clock.play()
+    clock.advance(clock.impact-clock.time,false)
+    const atHit = dust.visible
+    const source = dust.position.distanceTo(dust.position.clone().fromArray(location('ImpactSocket')))
+    clock.advance(.1,false)
+    const during = state()
+    document.querySelector('#stop').click()
+    clock.advance(1,false)
+    const paused = state()
+    clock.skip()
+    const skipped = dust.visible
+    clock.seek(73/30)
+    const scrubbed = state()
+    clock.seek(86/30)
+    const expired = dust.visible
+    clock.reset()
+    return {before,atHit,source,during,paused,skipped,scrubbed,expired,reset:dust.visible}
+  })
+  assert.ok(!puff.before && puff.atHit && !puff.skipped && !puff.expired && !puff.reset)
+  assert.ok(puff.source < 1e-6)
+  assert.deepEqual(puff.paused,puff.during)
+  assert.ok(puff.during.some(p=>Math.hypot(...p)>.001))
+  puff.scrubbed.forEach((p,i)=>assert.ok(distance(p,puff.during[i])<1e-6))
+  await page.locator('#seek').fill('73')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.waitForFunction(()=>window.labTest.dust.visible && !window.labTest.dust.parent.visible)
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.waitForFunction(()=>window.labTest.dust.parent.visible)
+  const dustImages = []
+  for (const frame of [69,70,73,77,81,86]) {
+    const png = await page.evaluate(f=>{
+      window.labTest.clock.seek(f/30)
+      return window.labTest.capture()
+    },frame)
+    dustImages.push(Buffer.from(png,'base64'))
+  }
+  encode(['-f','image2pipe','-i','pipe:0','-vf',
+    'crop=iw*.40:ih*.64:iw*.14:ih*.16,tile=3x2','-frames:v','1',resolve(out,'dust.png')],
+    Buffer.concat(dustImages))
   const battleFrames = [32,61,70,77,90,120]
   const battleImages = []
   for (const frame of battleFrames) {
