@@ -10,7 +10,8 @@
     "dev": "vite --host 127.0.0.1",
     "prebuild": "npm run promote",
     "build": "vite build",
-    "smoke": "node scripts/browser-smoke.mjs"
+    "smoke": "node scripts/browser-smoke.mjs",
+    "smoke:m1": "node scripts/m1-smoke.mjs"
   },
   "dependencies": {
     "three": "0.187.0"
