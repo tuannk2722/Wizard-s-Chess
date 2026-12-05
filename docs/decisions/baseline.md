@@ -5,8 +5,8 @@ Mười mã ADR dưới đây được lập tại M0 theo [SPEC §14](../SPEC.m
 ## Mốc đối chiếu
 
 - Chủ dự án đã nghiệm thu M0 và proxy M1 phiên bản `0.2.1`. Proxy chứng minh đường truyền Blender → GLB → trình duyệt, tiếp xúc hai tay và va chạm ở cảnh hậu d6 ăn mã e5. [Hồ sơ M0](../validation/M0.md) · [Hồ sơ M1 và T-01–03](../validation/M1.md)
-- Trên `main` tại `cf73a44`, M2 đã tích hợp điều khiển phát lại và bỏ qua `UX-02`, cùng góc máy giao đấu `CAM-02`. Hai mươi lượt thử đo hành vi điều khiển trên proxy. Âm thanh, vật lý mảnh vỡ, kiểm tra nguồn gốc tài nguyên sản xuất và nghiệm thu mỹ thuật M2 còn chờ. [Bàn giao UX-02](../validation/M2-UX-02.md) · [Bàn giao CAM-02](../validation/M2-CAM-02.md)
-- Tại thời điểm đối chiếu, hiệu ứng bụi `FX-01` trên proxy thuộc PR nháp ở commit `7931feb`. [PR #5](https://github.com/tuannk2722/Wizard-s-Chess/pull/5)
+- M2 đã tích hợp điều khiển phát lại và bỏ qua `UX-02`, cùng góc máy giao đấu `CAM-02`. Hai mươi lượt thử đo hành vi điều khiển trên proxy. Âm thanh, vật lý mảnh vỡ, kiểm tra nguồn gốc tài nguyên sản xuất và nghiệm thu mỹ thuật M2 còn chờ. [Bàn giao UX-02](../validation/M2-UX-02.md) · [Bàn giao CAM-02](../validation/M2-CAM-02.md)
+- Chủ dự án đã duyệt hiệu ứng bụi `FX-01` trên proxy. Thay đổi vào `main` qua commit merge `4ec77df`. [PR #5](https://github.com/tuannk2722/Wizard-s-Chess/pull/5)
 
 <a id="adr-001"></a>
 
