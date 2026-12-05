@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { Playback } from './playback.js'
+import { createImpactDust } from './impact-dust.js'
 
 const $ = selector => document.querySelector(selector)
 const status = $('[role=status]')
@@ -113,6 +114,21 @@ async function start() {
     return -bottom
   })
   const impact = manifest.events.Impact / manifest.sourceFps
+  const socket = node('ImpactSocket')
+  mixer.setTime(impact - 1/manifest.sourceFps)
+  const beforeHit = socket.getWorldPosition(new THREE.Vector3())
+  mixer.setTime(impact)
+  const contact = socket.getWorldPosition(new THREE.Vector3())
+  const sweep = contact.clone().sub(beforeHit)
+  sweep.y = 0
+  const dust = createImpactDust(contact, sweep.normalize(), square)
+  const dustLayer = new THREE.Group()
+  dustLayer.add(dust.cloud)
+  scene.add(dustLayer)
+  const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
+  const updateDustPreference = () => { dustLayer.visible = !motionPreference.matches }
+  motionPreference.addEventListener('change', updateDustPreference)
+  updateDustPreference()
   const location = name => {
     const obj = node(name)
     const tail = manifest.tailLengths[name] ?? 0
@@ -126,6 +142,8 @@ async function start() {
     mixer.setTime(time)
     intact.visible = time < impact
     fragments.visible = !intact.visible && !clearDebris
+    if (clearDebris) dust.cloud.visible = false
+    else dust.sample(time-impact)
     const u = Math.min(1, Math.max(0, (time-impact)/.48))
     const tip = 1 - (1-u)**2
     const spread = THREE.MathUtils.smoothstep(u,.16,1)
@@ -177,7 +195,7 @@ async function start() {
     renderer.render(scene,camera)
   })
   if (qa) window.labTest = {
-    location, events, clock, clip, intact, fragments, camera,
+    location, events, clock, clip, intact, fragments, camera, dust:dust.cloud,
     rimDistance(name) {
       const rim = node('BackRim')
       rim.geometry.computeBoundingBox()
