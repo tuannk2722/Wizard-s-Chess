@@ -1,6 +1,6 @@
 # Wizard Chess Lab
 
-Một dự án cờ vua 3D thời gian thực hoạt động ưu tiên ngoại tuyến (offline-first), xoay quanh các bức tượng điêu khắc trung cổ sống động. Chủ dự án đã duyệt M0 và mở M1 ngày 05/12/2026. Lab M1 phát cảnh hậu dùng ngai ăn mã trên bàn cờ. Khối lập phương M0 vẫn là mẫu thử đường truyền Blender → GLB → trình duyệt. Các yêu cầu có tính thẩm quyền cao nhất về sản phẩm, kỹ thuật và sản xuất tài nguyên (asset) được quy định tại [docs/SPEC.md](docs/SPEC.md).
+Một dự án cờ vua 3D thời gian thực hoạt động ưu tiên ngoại tuyến (offline-first), xoay quanh các bức tượng điêu khắc trung cổ sống động. Chủ dự án đã nghiệm thu M1 và cho phép thực hiện task đầu của M2 ngày 05/12/2026. Lab M1 phát cảnh hậu dùng ngai ăn mã trên bàn cờ. Khối lập phương M0 vẫn là mẫu thử đường truyền Blender → GLB → trình duyệt. Các yêu cầu có tính thẩm quyền cao nhất về sản phẩm, kỹ thuật và sản xuất tài nguyên (asset) được quy định tại [docs/SPEC.md](docs/SPEC.md).
 
 | Hạng mục rà soát | Vị trí |
 | --- | --- |
@@ -12,7 +12,7 @@ Một dự án cờ vua 3D thời gian thực hoạt động ưu tiên ngoại t
 
 ## Xem và kiểm tra lab M1
 
-Trong `web-preview/`, chạy `npm ci --ignore-scripts --no-fund`, `npm run build` và `npm run dev`. Mở `/lab.html` trên URL loopback của Vite. Nhấn **Phát** để xem hậu rời ngai ở d6 và kết thúc tại e5. Kéo thanh khung hình tới 32 để kiểm tra điểm nắm hoặc 70 để xem tiếp xúc. Kéo chuột trên bàn để xoay, dùng con lăn để thu phóng.
+Trong `web-preview/`, chạy `npm ci --ignore-scripts --no-fund`, `npm run build` và `npm run dev`. Mở `/lab.html` trên URL loopback của Vite. Nhấn **Phát** để xem hậu rời ngai ở d6. **Tạm dừng** giữ tư thế hiện tại, **Tiếp tục** phát tiếp từ đó. **Bỏ qua** đưa hậu đến tư thế nghỉ tại e5 và dọn mảnh vỡ. **Phát lại** bắt đầu lượt mới, còn **Đặt lại** khôi phục thế ban đầu. Kéo thanh khung hình tới 32 để kiểm tra điểm nắm hoặc 70 để xem tiếp xúc. Kéo chuột trên bàn để xoay, dùng con lăn để thu phóng.
 
 Chạy `npm run smoke:m1` sau build để đối chiếu 121 tư thế trong Chrome, kiểm tra điều khiển và ghi ảnh/video vào `validation/latest/m1/`. Để dựng lại nguồn bằng Blender CLI, dùng lệnh PowerShell ở phần dưới và thay `blender/scripts/smoke_cube.py` bằng `blender/scripts/m1_proxy.py`. Script ghi scene, GLB, manifest và mẫu đo vào thư mục đích. [Hồ sơ nghiệm thu M1](docs/validation/M1.md)
 

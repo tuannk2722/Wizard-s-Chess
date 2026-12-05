@@ -129,6 +129,41 @@ try {
   assert.equal(cases.loops,1)
   assert.deepEqual(cases.reset,[true,false])
   assert.ok(distance(cases.drop.socket,rows[70].ImpactSocket)<.00001)
+  const cycles = await page.evaluate(() => {
+    const {clock, events, intact, fragments, location} = window.labTest
+    const click = id => document.getElementById(id).click()
+    const snapshots = []
+    click('loop')
+    for (let i = 0; i < 20; i++) {
+      const count = events.length
+      click('play')
+      const id = clock.id
+      clock.advance(i % 2 ? 3 : 1, true)
+      click('stop')
+      const paused = clock.time
+      clock.advance(1, true)
+      const stable = clock.time === paused
+      click('play')
+      const resumed = clock.id === id && clock.playing
+      click('skip')
+      click('skip')
+      clock.advance(1, true)
+      snapshots.push({stable, resumed, id, impacts:events.length-count,
+        frame:document.querySelector('#frame').value, ended:!clock.playing,
+        clean:!intact.visible && !fragments.visible, root:location('QueenRoot')})
+    }
+    click('reset')
+    click('loop')
+    return {snapshots, reset:intact.visible && !fragments.visible && clock.time === 0}
+  })
+  assert.ok(cycles.reset)
+  assert.equal(new Set(cycles.snapshots.map(s => s.id)).size, 20)
+  for (const [i, s] of cycles.snapshots.entries()) {
+    assert.ok(s.stable && s.resumed && s.ended && s.clean)
+    assert.equal(s.frame, '120')
+    assert.equal(s.impacts, i % 2)
+    assert.ok(distance(s.root, rows[120].QueenRoot) < .00001)
+  }
   await page.click('#play')
   await page.click('#stop')
   const t = await page.evaluate(()=>window.labTest.clock.time)
@@ -189,7 +224,7 @@ try {
   await page.getByRole('status').filter({hasText:/Lỗi tài nguyên.*404/}).waitFor()
   await page.screenshot({path:resolve(out,'missing.png')})
   assert.deepEqual(pageErrors,[])
-  await writeFile(resolve(out,'results.json'),JSON.stringify({browser:browser.version(),motion,metrics,sequence,cases,tracks:samples.tracks},null,2)+'\n')
+  await writeFile(resolve(out,'results.json'),JSON.stringify({browser:browser.version(),motion,metrics,sequence,cases,cycles,tracks:samples.tracks},null,2)+'\n')
   console.log('PASS T-01, T-02 numeric checks, T-03 and lab controls')
 } finally {
   await browser?.close()
