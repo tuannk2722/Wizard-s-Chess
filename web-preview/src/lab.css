@@ -1,0 +1,14 @@
+:root { color-scheme:dark; font:1rem/1.4 "Segoe UI",sans-serif; background:#211b19; color:#f4e6ce }
+main { max-width:54rem; margin:auto; padding:1rem }
+header p { margin:0; color:#d8b988; letter-spacing:.08em }
+h1 { font:2.6rem Georgia,serif; margin:.15em 0 .3em }
+canvas { width:100%; height:clamp(16rem,52vh,34rem); display:block; background:#312925; border-radius:.4rem }
+section { padding-top:.65rem }
+.toolbar,.timeline { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; margin:.5rem 0 }
+button,select { padding:.42rem .7rem; background:#463936; border:1px solid #826f62; border-radius:.3rem; color:inherit; font:inherit }
+button { cursor:pointer }
+#play { background:#7b2934 }
+#seek { flex:1; min-width:5rem }
+output { min-width:2rem; text-align:right; font-variant-numeric:tabular-nums }
+input { accent-color:#dcaa77 }
+[role=status] { color:#e1c6a2 }

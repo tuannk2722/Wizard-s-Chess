@@ -1,0 +1,155 @@
+{
+  "browser": "158.0.8127.108",
+  "metrics": {
+    "BlenderBrowser": {
+      "frame": 29,
+      "value": 0.0000029995704051327717
+    },
+    "gripL": {
+      "frame": 58,
+      "value": 0.00008378067839728499
+    },
+    "footL": {
+      "frame": 98,
+      "value": 3.8805108226592984e-8
+    },
+    "gripR": {
+      "frame": 58,
+      "value": 0.00008378728690623876
+    },
+    "footR": {
+      "frame": 82,
+      "value": 5.432712190217894e-8
+    },
+    "supportFoot": {
+      "frame": 0,
+      "value": 1.2479722550501338e-9
+    },
+    "impactSurface": {
+      "frame": 70,
+      "value": 2.5848931837413594e-8
+    },
+    "settledFragments": {
+      "frame": 120,
+      "value": 4.336808689942018e-17
+    },
+    "restCenter": {
+      "frame": 120,
+      "value": 1.5805068165417054e-8
+    },
+    "poseClosure": {
+      "frame": 120,
+      "name": "Fore_L",
+      "value": 4.164237942247078e-7
+    }
+  },
+  "sequence": [
+    {
+      "id": 1,
+      "time": 2.3333333333333335,
+      "next": 2.3405000000000027,
+      "socket": [
+        0.014726490563023602,
+        0.044099988325247266,
+        -0.045273508491952094
+      ],
+      "wallMs": 5738.699999999255,
+      "renderIntervalMs": 16.699999999999818,
+      "speed": "0.5",
+      "delayMs": 14.333333333338416
+    },
+    {
+      "id": 2,
+      "time": 2.3333333333333335,
+      "next": 2.3488999999999995,
+      "socket": [
+        0.014726490563023602,
+        0.044099988325247266,
+        -0.045273508491952094
+      ],
+      "wallMs": 11518.099999999627,
+      "renderIntervalMs": 16.69999999999891,
+      "speed": "1",
+      "delayMs": 15.566666666666062
+    },
+    {
+      "id": 3,
+      "time": 2.3333333333333335,
+      "next": 2.3654000000000024,
+      "socket": [
+        0.014726490563023602,
+        0.044099988325247266,
+        -0.045273508491952094
+      ],
+      "wallMs": 14583.400000000373,
+      "renderIntervalMs": 16.600000000000364,
+      "speed": "2",
+      "delayMs": 16.033333333334454
+    }
+  ],
+  "cases": {
+    "before": 3,
+    "scrub": 4,
+    "drop": {
+      "id": 5,
+      "time": 2.3333333333333335,
+      "next": 3,
+      "socket": [
+        0.014726490563023602,
+        0.044099988325247266,
+        -0.045273508491952094
+      ],
+      "wallMs": 15429.099999999627,
+      "renderIntervalMs": 16.80000000000109
+    },
+    "reset": [
+      true,
+      false
+    ],
+    "loops": 1
+  },
+  "tracks": [
+    "FootGoal_L.position",
+    "FootGoal_R.position",
+    "HandGoal_L.position",
+    "HandGoal_R.position",
+    "QueenRoot.position",
+    "QueenRoot.quaternion",
+    "QueenRoot.scale",
+    "Torso.position",
+    "Torso.quaternion",
+    "Torso.scale",
+    "Upper_L.position",
+    "Upper_L.quaternion",
+    "Upper_L.scale",
+    "Fore_L.position",
+    "Fore_L.quaternion",
+    "Fore_L.scale",
+    "Thigh_L.position",
+    "Thigh_L.quaternion",
+    "Thigh_L.scale",
+    "Shin_L.position",
+    "Shin_L.quaternion",
+    "Shin_L.scale",
+    "Upper_R.position",
+    "Upper_R.quaternion",
+    "Upper_R.scale",
+    "Fore_R.position",
+    "Fore_R.quaternion",
+    "Fore_R.scale",
+    "Thigh_R.position",
+    "Thigh_R.quaternion",
+    "Thigh_R.scale",
+    "Shin_R.position",
+    "Shin_R.quaternion",
+    "Shin_R.scale",
+    "Sole_L.position",
+    "Sole_L.quaternion",
+    "Sole_L.scale",
+    "Sole_R.position",
+    "Sole_R.quaternion",
+    "Sole_R.scale",
+    "ThroneRoot.position",
+    "ThroneRoot.quaternion"
+  ]
+}

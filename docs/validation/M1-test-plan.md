@@ -1,6 +1,6 @@
 # Kế hoạch kiểm thử khả thi trên mô hình proxy tại M1
 
-**Trạng thái: đã lên kế hoạch, chưa thực thi.** Chỉ bắt đầu sau khi chủ dự án chấp thuận nghiệm thu M0. Sử dụng các hình khối cơ bản (primitive) cục bộ miễn phí và script `bpy`. Bảo toàn tệp nguồn, phiên bản script và mã băm. Mục tiêu là chứng minh hai bàn tay mang một ngai vàng độc lập xuyên suốt một pha ăn quân liên tục và xuất được ra ngoài trước khi đặt làm mỹ thuật sản xuất.
+**Đã thực thi sau quyết định duyệt M0 ngày 05/12/2026.** Xem [kết quả M1 và bằng chứng](M1.md). Sử dụng các hình khối cơ bản (primitive) cục bộ miễn phí và script `bpy`. Bảo toàn tệp nguồn, phiên bản script và mã băm. Mục tiêu là chứng minh hai bàn tay mang một ngai vàng độc lập xuyên suốt một pha ăn quân liên tục và xuất được ra ngoài trước khi đặt làm mỹ thuật sản xuất.
 
 | Bài kiểm thử và yêu cầu | Quy trình thực hiện | Bằng chứng đạt chuẩn |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Wizard Chess Lab
 
-Một dự án cờ vua 3D thời gian thực hoạt động ưu tiên ngoại tuyến (offline-first), xoay quanh các bức tượng điêu khắc trung cổ sống động. Phiên bản mã nguồn này đạt tới cổng rà soát **M0 — Nền tảng (Foundation)**. Mẫu thử nghiệm thực thi được là một khối lập phương Blender duy nhất. Các yêu cầu có tính thẩm quyền cao nhất về sản phẩm, kỹ thuật và sản xuất tài nguyên (asset) được quy định tại [docs/SPEC.md](docs/SPEC.md).
+Một dự án cờ vua 3D thời gian thực hoạt động ưu tiên ngoại tuyến (offline-first), xoay quanh các bức tượng điêu khắc trung cổ sống động. Chủ dự án đã duyệt M0 và mở M1 ngày 05/12/2026. Lab M1 phát cảnh hậu dùng ngai ăn mã trên bàn cờ. Khối lập phương M0 vẫn là mẫu thử đường truyền Blender → GLB → trình duyệt. Các yêu cầu có tính thẩm quyền cao nhất về sản phẩm, kỹ thuật và sản xuất tài nguyên (asset) được quy định tại [docs/SPEC.md](docs/SPEC.md).
 
 | Hạng mục rà soát | Vị trí |
 | --- | --- |
@@ -10,7 +10,13 @@ Một dự án cờ vua 3D thời gian thực hoạt động ưu tiên ngoại t
 | Cổng tiếp theo và các phép đo dự kiến | [Kế hoạch kiểm thử M1](docs/validation/M1-test-plan.md) |
 | Kết quả đầu ra đã ghi nhận | [Ảnh chụp trình duyệt](validation/m0/browser.png), [video quỹ đạo lấy mẫu](validation/m0/orbit.mp4), [mã băm](validation/m0/SHA256SUMS.txt) |
 
-## Chạy mẫu thử nghiệm đã xác minh
+## Xem và kiểm tra lab M1
+
+Trong `web-preview/`, chạy `npm ci --ignore-scripts --no-fund`, `npm run build` và `npm run dev`. Mở `/lab.html` trên URL loopback của Vite. Nhấn **Phát** để xem hậu rời ngai ở d6 và kết thúc tại e5. Kéo thanh khung hình tới 32 để kiểm tra điểm nắm hoặc 70 để xem tiếp xúc. Kéo chuột trên bàn để xoay, dùng con lăn để thu phóng.
+
+Chạy `npm run smoke:m1` sau build để đối chiếu 121 tư thế trong Chrome, kiểm tra điều khiển và ghi ảnh/video vào `validation/latest/m1/`. Để dựng lại nguồn bằng Blender CLI, dùng lệnh PowerShell ở phần dưới và thay `blender/scripts/smoke_cube.py` bằng `blender/scripts/m1_proxy.py`. Script ghi scene, GLB, manifest và mẫu đo vào thư mục đích. [Hồ sơ nghiệm thu M1](docs/validation/M1.md)
+
+## Chạy mẫu thử nghiệm M0
 
 Từ thư mục gốc của kho lưu trữ (repository) trong PowerShell, sử dụng Node 24.22.3, npm 11.19.1, trình duyệt Chrome đã cài đặt và FFmpeg có trong `PATH`. Tệp scene nguồn kích thước nhỏ và tệp GLB đã qua xác thực đều được đóng gói sẵn. Trình duyệt tải toàn bộ các tệp thực thi (runtime) ở chế độ cục bộ.
 
