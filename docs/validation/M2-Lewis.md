@@ -30,7 +30,7 @@ Chủ dự án yêu cầu sửa gốc hình học. Codex tiếp tục từ scene
 
 Hậu dùng nửa má lộ rõ của scan làm đối chứng cho vùng bị bàn tay che. Vương miện và phần đầu trên giữ trọng số cứng. Áo choàng mới gồm cầu vai phủ ngực, khóa áo nổi, hai vạt có nẹp, nếp dọc và gấu áo chạm bàn. Khi ngồi xuống, shape key `SeatedDrape` thay đổi độ rủ trên cùng bề mặt. Hai tay có chuỗi xương tới cổ tay và bàn tay. Bone Heat trên lưới đơn giản hóa cung cấp trọng số cho vùng chuyển tiếp, sau đó áp mặt nạ để tay áo và thân váy có thể cử động độc lập.
 
-Lưng ngoài và hoa bốn cánh hai bên ngai lấy mẫu từ scan. Hai xoắn ốc mặt trong, các đầu cuộn trên hai thành và dải chạm đan ở mặt trước là phần phục dựng. Bản dựng thử đầu lộ một gờ ngang ở cổ áo và mép răng cưa ở lưng ngai. Bản đã kiểm tra thu cổ áo dưới khăn trùm và lấy mẫu phù điêu theo hướng pháp tuyến trên khối đã đóng kín.
+Lưng ngoài và hoa bốn cánh hai bên ngai lấy mẫu từ scan. Hai xoắn ốc mặt trong, các đầu cuộn trên hai thành và dải chạm đan ở mặt trước là phần phục dựng. Bản dựng thử đầu lộ một gờ ngang ở cổ áo và mép răng cưa ở lưng ngai. Bản đã kiểm tra thu cổ áo dưới khăn trùm và lấy mẫu phù điêu theo hướng pháp tuyến trên khối đã đóng kín. Ở lượt đối chiếu sau, đã khôi phục phần khăn sau gáy bị cắt theo chiều sâu, kéo mép khăn xuống áo choàng và chụp riêng lưng hậu để xem chỗ tiếp giáp.
 
 ## Tái lập trên Windows
 
@@ -59,10 +59,10 @@ Mở `/lab.html?asset=lewis`. Thư mục master chứa scene, GLB hai tượng v
 
 | Hạng mục | Kết quả |
 | --- | --- |
-| VIS-01/03, ASSET-02/03 | Hậu 64.996 đỉnh, ngai 48.002 đỉnh. Mỗi mesh có một thành phần liên thông, mọi cạnh có hai mặt và thể tích có dấu dương. 45.140 đỉnh nhận trọng số Bone Heat qua mặt nạ. Đầu và vương miện cứng trong kiểm tra trọng số. |
+| VIS-01/03, ASSET-02/03 | Hậu 64.996 đỉnh, ngai 48.002 đỉnh. Mỗi mesh có một thành phần liên thông, mọi cạnh có hai mặt và thể tích có dấu dương. Trên mesh ở tư thế gốc, kiểm tra BVH toàn bộ tam giác không tìm thấy cặp mặt không chung đỉnh nào xuyên nhau sau ba lượt làm trơn cục bộ trên hậu. 44.766 đỉnh nhận trọng số Bone Heat qua mặt nạ. Đầu và vương miện cứng trong kiểm tra trọng số. |
 | ASSET-04/05 | Sai lệch lớn nhất giữa đầu bàn tay và điểm nắm là 0,0034 mm trong Blender, đo từng khung 32–102. Ngai chạm mã lần đầu ở khung 70. Chrome phát một sự kiện và hiển thị tám mảnh. |
-| VIS-06, ASSET-07 | GLB lab 25.660.280 byte, SHA-256 `2370a8d74613e7b4971436d1455903cba09044b8c9f286453a7e51d8f96193d7`. Validator có 0 lỗi, 1 cảnh báo `NODE_SKINNED_MESH_NON_ROOT`. Script promote kiểm tra hai albedo đã bake và texture gốc của mã. Chi phí dịch vụ 0 credit. |
-| Tạo tác gốc đã kiểm tra | Scene điêu khắc SHA-256 `814c27cb6b1f9c4ec7226558318ddc81fd4e22bfb434251d0a484138ef219a57`. GLB đôi SHA-256 `906180c18367555e921ff817a9cfb1fb78e253d85e665ea5363474ea51733f07`. |
+| VIS-06, ASSET-07 | GLB lab 25.665.028 byte, SHA-256 `f38d8ead7dee6f9deb08e0bc1d07f496ff09625d9a09e7f73bb6cc0678250dc7`. Validator có 0 lỗi, 1 cảnh báo `NODE_SKINNED_MESH_NON_ROOT`. Script promote kiểm tra hai albedo đã bake và texture gốc của mã. Chi phí dịch vụ 0 credit. |
+| Tạo tác gốc đã kiểm tra | Scene điêu khắc SHA-256 `6e591a5dc934bab951d73d1f188b891f04d48d8186926faea205c93263debd2e`. GLB đôi SHA-256 `51f06be5d3863c08a2ae710012ff08e79ac3aeca7abec14e833bc12330c3ee77`. |
 | Hồi quy | Build Vite, smoke M0 và smoke M1 đạt trên Windows. Kiểm tra M2 dùng GLB thật và trình duyệt Chrome. |
 
 Vùng má dưới bàn tay và mặt trong ngai không có đủ dữ liệu quan sát để xác nhận trùng bản gốc. Khi duyệt, xem đường viền má ở góc ba phần tư, độ rủ của vạt áo khi ngồi và độ sắc của các đầu cuộn quanh hoa bốn cánh.

@@ -134,7 +134,7 @@ def extract_repaired_head_and_veil(scan_obj, mirror_tree):
     to_del = [
         v
         for v in bm.verts
-        if v.co.z < 0.575 or (v.co.z < 0.64 and v.co.y > 0.105)
+        if v.co.z < 0.575
     ]
     bmesh.ops.delete(bm, geom=to_del, context="VERTS")
 
@@ -160,9 +160,12 @@ def extract_repaired_head_and_veil(scan_obj, mirror_tree):
         p = v.co
         taper = 1 - smoothstep(.575,.666,p.z)
         angle = math.atan2(p.x, -p.y)
-        p.x *= 1-.17*taper
-        p.y *= 1-.20*taper
-        p.z -= taper*(.018+.035*(.5+.5*math.cos(2*angle)))
+        # Round the rear termination into the back of the mantle. The chair
+        # ends below z=.532, so the full upper scan belongs to the veil.
+        rear = smoothstep(.008,.10,p.y)
+        p.x *= 1-(.17+.12*rear)*taper
+        p.y *= 1-(.20+.30*rear)*taper
+        p.z -= taper*(.018+.035*(.5+.5*math.cos(2*angle)) + .065*rear)
     # Close bottom opening cleanly so voxel remesh merges solidly with torso/gown.
     bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=0.0002)
     boundary = [e for e in bm.edges if e.is_boundary]
@@ -614,7 +617,7 @@ def unwrap_and_bake_texture(target_obj, scan_obj, scan_tree, scan_sample, out_pa
             pos = p0 * float(bw0[k]) + p1 * float(bw1[k]) + p2 * float(bw2[k])
             if is_queen:
                 # For repaired right cheek, sample mirrored left cheek for clean ivory skin/veil!
-                if 0.65 < pos.z < 0.815 and pos.y < 0.028 and pos.x < -0.006:
+                if 0.68 < pos.z < 0.815 and pos.y < 0.028 and pos.x < -0.006:
                     wx = smoothstep(-0.006, -0.032, pos.x)
                     wz = 1.0 - smoothstep(0.790, 0.815, pos.z)
                     wy = 1.0 - smoothstep(-0.002, 0.028, pos.y)
@@ -932,6 +935,48 @@ def carve_side_scrolls(throne):
     throne.data.update()
 
 
+def remove_surface_crossings(obj):
+    """Relax only locally folded triangles after projection and decimation."""
+    mesh = obj.data
+    adjacent = [set() for v in mesh.vertices]
+    for edge in mesh.edges:
+        a,b = edge.vertices
+        adjacent[a].add(b)
+        adjacent[b].add(a)
+    for iteration in range(32):
+        mesh.calc_loop_triangles()
+        triangles = [tuple(t.vertices) for t in mesh.loop_triangles]
+        points = [v.co.copy() for v in mesh.vertices]
+        tree = BVHTree.FromPolygons(points, triangles, all_triangles=True)
+        crossings = [(a,b) for a,b in tree.overlap(tree)
+                     if a < b and set(triangles[a]).isdisjoint(triangles[b])]
+        if not crossings:
+            print(obj.name, "self-intersection repair passes:", iteration)
+            return
+        vertices = {v for pair in crossings for tri in pair for v in triangles[tri]}
+        neighbors = vertices.union(*(adjacent[v] for v in vertices))
+        for i in neighbors:
+            average = sum((points[j] for j in adjacent[i]), Vector()) / len(adjacent[i])
+            mesh.vertices[i].co = points[i].lerp(average,.68 if i in vertices else .28)
+        mesh.update()
+    raise ValueError(obj.name + " retains self-intersections")
+
+
+def prepare_master(queen, throne):
+    for obj in (queen, throne):
+        remove_surface_crossings(obj)
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            if area.type == "VIEW_3D":
+                space = area.spaces.active
+                space.region_3d.view_location = (0, 0, .048)
+                space.region_3d.view_rotation = Vector((.3, 1, -.28)).to_track_quat("-Z","Y")
+                space.region_3d.view_distance = .21
+                space.clip_start = .0003
+                space.overlay.show_overlays = False
+                space.shading.color_type = "TEXTURE"
+
+
 def render_review_sheet(rig, queen_obj, throne_root, out_dir):
     """Render turnaround + standalone throne + test pose verification sheets."""
     scene = bpy.context.scene
@@ -1000,7 +1045,10 @@ def render_review_sheet(rig, queen_obj, throne_root, out_dir):
     shoot("07_throne_solid_34.png", (0.026, 0.022, 0.028), (0.14, -0.14, 0.095))
 
     shoot("08_face.png", (-.018,-.024,.077), (-.046,-.110,.084))
-    shoot("09_mantle.png", (-.018,-.010,.035), (.044,.100,.066))
+    throne_mesh = bpy.data.objects["ThroneUnified"]
+    throne_mesh.hide_render = True
+    shoot("09_mantle.png", (-.018,-.018,.046), (.042,.126,.091))
+    throne_mesh.hide_render = False
     rig.hide_render = True
     queen_obj.hide_render = True
     shoot("10_throne_inner.png", (.026,.022,.027), (.074,-.063,.063))
@@ -1085,6 +1133,7 @@ def main():
 
     rig.location = (-.038, 0, 0)
     throne_root.location = (.038, 0, 0)
+    prepare_master(queen_obj, throne_obj)
     # Save scene before rendering/exporting.
     bpy.ops.file.pack_all()
     bpy.context.preferences.filepaths.save_version = 0

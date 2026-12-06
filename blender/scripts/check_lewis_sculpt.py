@@ -1,6 +1,7 @@
 """Audit the two carved solids and contact on the reopened Blender lab scene."""
 import bpy
 import bmesh
+from mathutils.bvhtree import BVHTree
 
 scene = bpy.context.scene
 queen = bpy.data.objects["QueenUnified"]
@@ -25,6 +26,12 @@ for obj in (queen, throne):
         raise ValueError(f"{obj.name} contains detached or inverted shells")
     print(obj.name, len(seen), "vertices, one closed shell, volume m3", volume)
     mesh.free()
+    data = obj.data
+    data.calc_loop_triangles()
+    triangles = [tuple(t.vertices) for t in data.loop_triangles]
+    tree = BVHTree.FromPolygons([v.co for v in data.vertices],triangles,all_triangles=True)
+    assert not any(i < j and set(triangles[i]).isdisjoint(triangles[j])
+                   for i,j in tree.overlap(tree)), f"{obj.name} has intersecting triangles"
 
 rig = queen.find_armature()
 assert rig and queen.get("heatPaintedVertices", 0) > 0
