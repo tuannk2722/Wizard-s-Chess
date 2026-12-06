@@ -44,7 +44,7 @@ for vertex in queen.data.vertices:
         assert any(group.group == head and group.weight > .999 for group in vertex.groups)
 print("Bone Heat vertices", queen["heatPaintedVertices"])
 worst = (0, 0, "")
-for frame in range(scene.timeline_markers["GripOn"].frame, scene.timeline_markers["ThronePlaced"].frame+1):
+for frame in range(scene.timeline_markers["GripOn"].frame, scene.timeline_markers["Complete"].frame+1):
     scene.frame_set(frame)
     for side in ("L", "R"):
         tip = rig.matrix_world @ rig.pose.bones["Hand_" + side].tail

@@ -10,56 +10,85 @@ const server=await preview({build:{outDir:'../validation/latest/lewis-web'},prev
 let browser
 try {
  browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'chrome'})
- const p=await browser.newPage({viewport:{width:1024,height:840},reducedMotion:'reduce'})
+ const p=await browser.newPage({viewport:{width:1024,height:840}})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  await p.goto('http://127.0.0.1:'+server.httpServer.address().port+'/lab.html?asset=lewis&qa')
  await p.locator('[data-ready=true]').waitFor()
- const display=await p.evaluate(()=>{
-   const {clock,intact}=window.labTest
-   const root=intact.parent
+ const manifest=await p.evaluate(()=>fetch('./assets/lewis/manifest.json').then(response=>response.json()))
+ const {sourceFps:fps,frames:end,events:markers}=manifest
+ const report=await p.evaluate(({fps,end,markers,records})=>{
+   const {clock,intact,fragments}=window.labTest
+   const root=intact.parent.parent
    const queen=root.getObjectByName('QueenUnified')
    const throne=root.getObjectByName('ThroneUnified')
    if (!queen?.isSkinnedMesh || !throne?.isMesh || root.getObjectByName('QueenSeatedScan')) {
      throw Error('Expected one persistent skinned queen and one rigid throne')
    }
-   // Check the hand tips after glTF conversion, in world coordinates (metres).
+   let maxGripError=0
    const fingerLength = Math.hypot(.173-.156,.222-.152,.363-.353)*.0984
-   for(let frame=32; frame<=102; frame++){
-     clock.seek(frame/30)
+   for(let frame=markers.GripOn; frame<=end; frame++){
+     clock.seek(frame/fps)
      for(const side of ['L','R']){
        const bone=queen.skeleton.bones.find(b=>b.name==='Hand_'+side)
        const tip=bone.localToWorld(bone.position.clone().set(0,fingerLength,0))
        const grip=root.getObjectByName('Grip_'+side)
-       if(tip.distanceTo(grip.getWorldPosition(grip.position.clone()))>.0006){
-         throw Error('Hand lost throne at frame '+frame+' ('+side+')')
-       }
+       maxGripError=Math.max(maxGripError,tip.distanceTo(grip.getWorldPosition(grip.position.clone())))
      }
    }
-   return [0,1,32,70,119,120].map(frame=>{
-     clock.seek(frame/30)
-     return {frame,queenVisible:queen.visible,throneVisible:throne.visible,
-       seated:queen.morphTargetInfluences[queen.morphTargetDictionary.SeatedDrape]}
-   })
- })
- for(const sample of display){
-   assert.ok(sample.queenVisible && sample.throneVisible)
-   if([0,120].includes(sample.frame)) assert.ok(sample.seated>.99)
-   if([32,70].includes(sample.frame)) assert.ok(sample.seated<.01)
- }
- const frames=[0,20,32,51,70,77,102,120],images=[]
+   const read=frame=>{
+     clock.seek(frame/fps)
+     const shards=fragments.children.map(obj=>[...obj.position,...obj.quaternion])
+     return {frame,seated:queen.morphTargetInfluences[queen.morphTargetDictionary.SeatedDrape],
+             intact:intact.visible,broken:fragments.visible,shards}
+   }
+   const start=read(0), ready=read(markers.ApproachComplete), hit=read(markers.Impact)
+   const after=read(markers.Impact+4), endPose=read(end)
+   const reconstruct=Math.max(...fragments.children.map((_,i)=>
+     Math.hypot(...hit.shards[i].slice(0,3).map((v,j)=>v-records[i].translation[j]))))
+   let completed=0
+   for(const speed of [.5,1,2]){
+     for(let trial=0;trial<7;trial++){
+       const {events}=window.labTest
+       const before=events.length
+       clock.reset()
+       clock.play()
+       while(clock.playing)clock.advance(.131*speed,false)
+       if(events.length-before!==1 || intact.visible || !fragments.visible) throw Error('Invalid re-run')
+       clock.skip()
+       if(fragments.visible) throw Error('Skip left fragments visible')
+       clock.reset()
+       if(!intact.visible || fragments.visible) throw Error('Reset left incorrect visibility')
+       completed++
+     }
+   }
+   window.labTest.events.length=0
+   read(5)
+   const replay=read(markers.Impact+4)
+   return {maxGripError,reconstruct,completed,start,ready,hit,after,endPose,replay}
+ },{fps,end,markers,records:manifest.fragments})
+ assert.ok(report.reconstruct < .00001)
+ assert.equal(report.completed,21)
+ assert.ok(report.maxGripError < .0006, 'Hand lost throne: '+report.maxGripError)
+ assert.ok(report.start.intact && report.ready.intact && !report.start.broken)
+ assert.ok(report.start.seated>.99 && report.ready.seated>.99 && report.endPose.seated<.01)
+ assert.ok(!report.hit.intact && report.hit.broken && report.after.broken)
+ assert.notDeepEqual(report.hit.shards,report.after.shards)
+ assert.deepEqual(report.replay.shards,report.after.shards)
+ report.after.shards.flat().forEach(x=>assert.ok(Number.isFinite(x)))
+ const frames=[0,24,36,45,63,68,72,96],images=[]
  for (const view of ['film','side','front','back']){
   await p.selectOption('#view',view)
   const video=[]
   const record=['film','side'].includes(view)
-  for(const frame of (record ? Array.from({length:121},(_,i)=>i) : frames)){
-   const png=await p.evaluate(f=>{window.labTest.clock.seek(f/30);return window.labTest.capture()},frame)
+  for(const frame of (record ? Array.from({length:end+1},(_,i)=>i) : frames)){
+   const png=await p.evaluate(t=>{window.labTest.clock.seek(t);return window.labTest.capture()},frame/fps)
    const bytes=Buffer.from(png,'base64')
    if(frames.includes(frame)) images.push(bytes)
    if(record) video.push(bytes)
   }
   if(record){
-   const rate=view==='side' ? '15' : '30'
+   const rate=String(view==='side' ? fps/2 : fps)
    const run=spawnSync('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate',rate,
     '-i','pipe:0','-vf','pad=ceil(iw/2)*2:ceil(ih/2)*2','-c:v','libx264','-pix_fmt','yuv420p',
     resolve(dst,view+'.mp4')],{input:Buffer.concat(video)})
@@ -73,7 +102,8 @@ try {
  await p.waitForFunction(()=>!window.labTest.clock.playing)
  const info=await p.evaluate(()=>({clip:window.labTest.clip.name,events:window.labTest.events.length,shards:window.labTest.fragments.children.length}))
  assert.equal(info.events,1)
+ assert.ok(info.shards>=15 && info.shards<=25)
  assert.deepEqual(errors,[])
- await writeFile(resolve(dst,'browser.json'),JSON.stringify({browser:browser.version(),...info,frames,display},null,2))
+ await writeFile(resolve(dst,'browser.json'),JSON.stringify({browser:browser.version(),...info,frames,report},null,2))
  console.log(info)
 } finally { await browser?.close();await server.close() }

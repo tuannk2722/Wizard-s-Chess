@@ -2,12 +2,12 @@
 
 ## Phạm vi và nguồn
 
-Chủ dự án yêu cầu dùng đúng hai scan, giữ màu ngà nâu của hậu và kế thừa động tác đã duyệt ở M1. Codex phụ trách phân tích, dựng, kiểm thử và tự rà soát trên nhánh xuất phát từ `9c04f6e`. Chủ dự án duyệt ngoại hình và chuyển động. Không dùng dịch vụ tạo model. Chi phí nhà cung cấp 0 credit.
+Chủ dự án yêu cầu dùng đúng hai scan, giữ màu ngà nâu của hậu và dựng lại nhịp từ đoạn phim tham chiếu. Codex phụ trách phân tích, dựng, kiểm thử và tự rà soát trên nhánh xuất phát từ `9c04f6e`. Chủ dự án duyệt ngoại hình và chuyển động. Không dùng dịch vụ tạo model. Chi phí nhà cung cấp 0 credit.
 
 | Tác phẩm của The British Museum | SHA-256 của GLB đầu vào | Cách sử dụng |
 | --- | --- | --- |
 | [A queen from the Lewis chessmen](https://sketchfab.com/3d-models/a-queen-from-the-lewis-chessmen-af096aa7ca934f84b6d64c89a8e312d4) | `1519c5c94de8d4a53726e5b9b426b7352198b098fb4a7713befa33610c758826` | Giữ scan đối chứng. Dựng một tượng hậu có khuôn mặt được phục hồi và áo chuông liên tục, cùng một ngai đặc có phù điêu. Bản chuyển động dùng hai mesh này trong suốt clip. |
-| [A knight from the Lewis chessmen](https://sketchfab.com/3d-models/a-knight-from-the-lewis-chessmen-4fc9d8d3be2d4284bcf64411891c1f2d) | `f8e9f737547de339f722e4de717185bff95661a445860eceae0b76499121d7e4` | Giữ ngựa và kỵ sĩ nguyên tư thế. Cắt bản sao thành các mảnh có mặt trong riêng cho cú va chạm. |
+| [A knight from the Lewis chessmen](https://sketchfab.com/3d-models/a-knight-from-the-lewis-chessmen-4fc9d8d3be2d4284bcf64411891c1f2d) | `f8e9f737547de339f722e4de717185bff95661a445860eceae0b76499121d7e4` | Giữ ngựa và kỵ sĩ nguyên tư thế. Chia bản sao theo ô Voronoi, lấy mặt trong làm vật liệu đá mới lộ khi vỡ. |
 
 Giấy phép ghi trong cả hai GLB là **CC BY-NC-SA 4.0**. Các bản chuyển thể của hai scan trong lab dùng cùng giấy phép. Bộ ảnh sản xuất và các GLB chuyển thể được dựng cục bộ. Quyền phát hành hoặc thương mại hóa còn mở theo ADR-003. [Điều khoản giấy phép](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
@@ -21,8 +21,8 @@ Codex xem 50 mẫu trong trình phát Chrome, từ 54,8 đến 59,7 giây, cách
 | 55,8–56,3 s | Hậu nhô lên, ngai lộ ra sau lưng. Vạt dài phủ sát bàn. Giữ một lớp váy liên tục quanh các khớp chân. |
 | 56,4–57,2 s | Hậu nghiêng, đưa tay ra trước rồi xoay lưng về máy. Ngai nghiêng ra ngoài thân. Bàn tay phía xa bị che một phần. |
 | 57,3–57,8 s | Thân quay qua trước mã, đầu ngai tạm khuất. Hình đầu và đường vai vẫn đọc được qua góc nghiêng. |
-| 57,9–58,4 s | Cắt sang góc gần từ sau mã. Ngai đi ngang ở 58,1–58,2 s. Mã nghiêng/vỡ rõ ở 58,3–58,4 s. Bản lab lấy hai bố cục làm góc đối chiếu, giữ marker M1 ở khung 70. |
-| 58,5–59,1 s | Hậu giữ ngai bên kia thân, đầu ngai hạ nhẹ; phim cắt sang người chơi. Đặt ngai và ngồi lại tại e5 là phần hồi phục của lab. |
+| 57,9–58,4 s | Cắt sang góc gần từ sau mã. Ngai đi ngang ở 58,1–58,2 s. Mã nghiêng/vỡ rõ ở 58,3–58,4 s. Bản lab dùng hai bố cục, đổi góc khi Hậu bắt đầu vung. |
+| 58,5–59,1 s | Hậu giữ ngai bên kia thân, đầu ngai hạ nhẹ; phim cắt sang người chơi. Bản 0.3.0 giữ tư thế sau khi ghìm ngai. |
 
 ## Bản điêu khắc sau phản hồi PR #7
 
@@ -41,7 +41,7 @@ $knight = "D:\Wizard's Chess 3d\a_knight_from_the_lewis_chessmen.glb"
 $master = 'validation/latest/m2-sculpt-master'
 $lab = 'validation/latest/m2-sculpt-lab'
 & $blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python blender/scripts/m2_step1_sculpt.py -- $queen $master
-& $blender --background --factory-startup --disable-autoexec blender/scenes/m1-proxy.blend --python-exit-code 1 --python blender/scripts/m2_lewis.py -- $queen $knight "$master/queen_step1.blend" $lab
+& $blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python blender/scripts/m2_lewis.py -- $queen $knight "$master/queen_step1.blend" $lab
 & $blender --background --factory-startup --disable-autoexec "$lab/lewis.blend" --python-exit-code 1 --python blender/scripts/check_lewis_sculpt.py --python blender/scripts/check_lewis_contact.py
 cd web-preview
 npm.cmd ci --ignore-scripts --no-fund
@@ -55,14 +55,30 @@ npm.cmd exec -- vite preview --host 127.0.0.1 --outDir ../validation/latest/lewi
 
 Mở `/lab.html?asset=lewis`. Thư mục master chứa scene, GLB hai tượng và ảnh cận `08_face.png`, `09_mantle.png`, `10_throne_inner.png`, `11_throne_back.png`, `12_throne_side.png`. Thư mục lab chứa `intact-reference.blend` đối chứng, scene hoạt ảnh, bảng ảnh `poses.jpg`, video `film.mp4` (1×), `side.mp4` (0,5×) và `browser.json`. Ảnh và bản chuyển thể chỉ được xuất cục bộ.
 
-## Kiểm thử bản điêu khắc 0.2.0
+## Chuyển động và va chạm 0.3.0
 
-| Hạng mục | Kết quả |
+Ở bản 0.2.0, shape key kéo phần trước của váy ra xa trong khi hạ thân gần như đồng đều. Điểm lắp của ngai phụ thuộc vào tư thế khởi tạo proxy. Thay đổi nhịp mà giữ hai điều kiện này sẽ tiếp tục kéo tà vào mặt ghế khi ngồi và chặn vai khi đứng. Bản 0.3.0 dùng tọa độ của ngai để gập váy qua cạnh trước và thu lưng dưới. Hậu và ngai dùng cùng một đường trượt 24 khung. Hậu dịch ra phía trước trước khi xoay, trong khi gấu váy vẫn sát bàn. Hai cánh tay dùng bài toán IK hai đoạn với hướng gập khuỷu tay định trước và nắm mép trên của tựa. Đầu và ngực xoay trễ hơn hông lần lượt ba và hai khung.
+
+| Khung tại 30 FPS | Động tác |
 | --- | --- |
-| VIS-01/03, ASSET-02/03 | Hậu 64.996 đỉnh, ngai 48.002 đỉnh. Mỗi mesh có một thành phần liên thông, mọi cạnh có hai mặt và thể tích có dấu dương. Trên mesh ở tư thế gốc, kiểm tra BVH toàn bộ tam giác không tìm thấy cặp mặt không chung đỉnh nào xuyên nhau sau ba lượt làm trơn cục bộ trên hậu. 44.766 đỉnh nhận trọng số Bone Heat qua mặt nạ. Đầu và vương miện cứng trong kiểm tra trọng số. |
-| ASSET-04/05 | Sai lệch lớn nhất giữa đầu bàn tay và điểm nắm là 0,0034 mm trong Blender, đo từng khung 32–102. Ngai chạm mã lần đầu ở khung 70. Chrome phát một sự kiện và hiển thị tám mảnh. |
-| VIS-06, ASSET-07 | GLB lab 25.665.028 byte, SHA-256 `f38d8ead7dee6f9deb08e0bc1d07f496ff09625d9a09e7f73bb6cc0678250dc7`. Validator có 0 lỗi, 1 cảnh báo `NODE_SKINNED_MESH_NON_ROOT`. Script promote kiểm tra hai albedo đã bake và texture gốc của mã. Chi phí dịch vụ 0 credit. |
-| Tạo tác gốc đã kiểm tra | Scene điêu khắc SHA-256 `6e591a5dc934bab951d73d1f188b891f04d48d8186926faea205c93263debd2e`. GLB đôi SHA-256 `51f06be5d3863c08a2ae710012ff08e79ac3aeca7abec14e833bc12330c3ee77`. |
-| Hồi quy | Build Vite, smoke M0 và smoke M1 đạt trên Windows. Kiểm tra M2 dùng GLB thật và trình duyệt Chrome. |
+| 0–24 | Trượt tới trong tư thế ngồi, biên độ nhích nhỏ dần khi dừng. |
+| 24–45 | Thân nhô lên khỏi ghế, xoay và đưa hai tay tới mép trên tựa. |
+| 45–63 | Nâng ngai sang bên, nghiêng về trước để thân và váy tách khỏi cạnh ghế. |
+| 63–72 | Cung quét ngang dùng hàm S bậc năm, lấy mẫu vào GLB ở 30 FPS. Impact ở khung 68, gần đỉnh tốc độ. |
+| 72–96 | Quét qua đích, hạ đầu ngai và ghìm lại ở tư thế đứng cầm ngai. |
 
-Vùng má dưới bàn tay và mặt trong ngai không có đủ dữ liệu quan sát để xác nhận trùng bản gốc. Khi duyệt, xem đường viền má ở góc ba phần tư, độ rủ của vạt áo khi ngồi và độ sắc của các đầu cuộn quanh hoa bốn cánh.
+Các cell lớn phân bố qua thân ngựa và kỵ sĩ, các cell nhỏ tập trung gần vùng va chạm. Phù điêu ngoài dùng UV gốc. Mặt gãy có vật liệu riêng và nhiễu nhẹ trong tam giác, giữ mép ngoài. Runtime chạy Rapier 0.19.3 theo bước 1/60 s, chuẩn hóa đơn vị theo độ rộng ô cờ. Mặt bàn có ma sát 0,78 và độ nảy 0,18. Xung lực lấy từ hướng chuyển động của ImpactSocket, theo khoảng cách đến điểm chạm và khối lượng từng mảnh. Tại lần lấy mẫu Impact đầu tiên, lab mô phỏng phần còn lại của clip và giữ dãy transform. Tua ngược, đổi tốc độ và pause dùng cùng dãy mẫu. Mỗi world Rapier được giải phóng sau khi chạy xong. Reset và skip xóa bộ đệm, và lượt phát mới dùng lại điểm xuất phát. FX gồm 44 hạt bụi có kích cỡ khác nhau và đèn chớp ngắn ở điểm chạm.
+
+Giữ bản quét đứng yên đối chứng trong `intact-reference.blend`. Nhịp và tư thế kết thúc dựa trên phần nhìn thấy trong ảnh phim 0:55–1:00. Khuôn mặt dưới bàn tay và mặt trong ngai vẫn là vùng tái dựng bằng Blender. Chi phí nhà cung cấp 0 credit.
+
+## Kết quả kiểm thử bản 0.3.0
+
+| Phạm vi | Kết quả đã đo |
+| --- | --- |
+| Hình học tư thế ngồi và đứng dậy | Blender 4.5.9 LTS kiểm tra giao nhau giữa bề mặt Hậu và Ngai ở từng khung 0–45. Không có cặp tam giác giao nhau trong đoạn này. Gấu váy sát mặt bàn trong các tư thế lấy mẫu. |
+| Chuyển động | Ngai chạm Mã lần đầu tại khung 68 (2,267 s). Tốc độ socket đo từ khung trước là 0,831 m/s. Mép thấp nhất của ngai ở khung 63 cách bàn 19,6 mm, khoảng 22% chiều cao ngồi. Sai lệch tay nắm lớn nhất 0,113 mm trong cả Blender và Chrome. |
+| PHYS-01/02/04/05 | 22 mảnh, khối lượng từ 0,29 đến 6,00 g. Sai lệch vị trí tại Impact so với transform ghép gốc dưới 0,01 mm. Kiểm tra tua ngược rồi phát lại cho cùng transform ở thời điểm đã lấy mẫu. Chrome 158.0.8127.108 chạy 21 vòng có bước thời gian lớn ở 0,5×, 1× và 2×, một Impact mỗi vòng, reset và skip dọn mảnh. Thêm một lượt phát qua nút Play trên tab. |
+| ASSET-07 | GLB 26.812.564 byte, 0 lỗi xác thực, 1 cảnh báo `NODE_SKINNED_MESH_NON_ROOT`. SHA-256 `1319f9f62f3fcd482812a878befacb1c8a980a240846afe1069f6ce5647162f0`. Scene lab SHA-256 `a7c087d06b468b937e75d74ed4a9fa7a71fa07787ec69c2953abdcc718b7e8fd`. |
+| Hồi quy | `npm ci`, build Vite, smoke M0 và smoke M1 đạt trên Windows. Lượt tạo bằng chứng thực chạy ở cả góc phim và góc nghiêng. |
+
+Các phép đo giao nhau tính ở các khung nguyên của clip, phép đo độ cao báo theo các tư thế đã lấy mẫu. Cổng này còn cần chủ dự án đánh giá dáng Hậu và thời điểm đánh bằng mắt từ video và lab.

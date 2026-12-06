@@ -1,32 +1,39 @@
-﻿"""Check contact on the reopened Lewis scene, excluding the seated display mesh."""
+﻿"""Audit the baked contact, seated clearance and sweep timing in the M2 scene."""
 import bpy
 from mathutils.bvhtree import BVHTree
 
 
 def surface(obj, graph):
     mesh = obj.evaluated_get(graph)
-    return BVHTree.FromPolygons([mesh.matrix_world @ p.co for p in mesh.data.vertices],
-                                [f.vertices[:] for f in mesh.data.polygons])
+    points = [mesh.matrix_world @ v.co for v in mesh.data.vertices]
+    return BVHTree.FromPolygons(points, [tuple(face.vertices) for face in mesh.data.polygons])
 
 
 scene = bpy.context.scene
-impact = scene.timeline_markers["Impact"].frame
-chair = [o for o in bpy.data.objects["ThroneRoot"].children if o.name == "ThroneUnified"]
-victim = bpy.data.objects["KnightScan"]
-tree = surface(victim, bpy.context.evaluated_depsgraph_get())
-# The chair's vertices are rigid. Reject distant pairs by their world bounds first.
-from mathutils import Vector
-victim_box = [victim.matrix_world @ Vector(p) for p in victim.bound_box]
+graph = bpy.context.evaluated_depsgraph_get()
+markers = scene.timeline_markers
+impact = markers["Impact"].frame
+throne = bpy.data.objects["ThroneUnified"]
+queen = bpy.data.objects["QueenUnified"]
+victim = surface(bpy.data.objects["KnightScan"], graph)
+socket = bpy.data.objects["ImpactSocket"]
+positions = []
 for frame in range(impact+1):
     scene.frame_set(frame)
-    hits=[]
-    for o in chair:
-        box = [o.matrix_world @ Vector(p) for p in o.bound_box]
-        if any(max(v[i] for v in box)<min(v[i] for v in victim_box) or
-               min(v[i] for v in box)>max(v[i] for v in victim_box) for i in range(3)):
-            continue
-        if surface(o,bpy.context.evaluated_depsgraph_get()).overlap(tree):
-            hits.append(o.name)
-    if bool(hits)!=(frame==impact):
-        raise ValueError(f"Unexpected contact at frame {frame}: {hits}")
-print("PASS first throne/knight surface contact", impact, hits)
+    chair = surface(throne, graph)
+    hits = chair.overlap(victim)
+    if bool(hits) != (frame == impact):
+        raise ValueError(f"Unexpected throne/knight contact at frame {frame}")
+    if frame <= markers["GripOn"].frame:
+        assert not chair.overlap(surface(queen, graph)), f"Seated/rising queen crosses throne at frame {frame}"
+    positions.append(socket.matrix_world.translation.copy())
+
+start = markers["WindUp"].frame
+end = markers["FollowThrough"].frame
+assert 7 <= end - start <= 9
+impulse_speed = (positions[impact] - positions[impact-1]).length * scene.render.fps
+previous_max = max((b-a).length * scene.render.fps
+                   for a,b in zip(positions[:start-1],positions[1:start]))
+assert impulse_speed > previous_max * 2
+print("PASS seated/rising mesh clearance and first impact", impact,
+      "swing frames", end-start, "socket speed m/s at impact", impulse_speed)

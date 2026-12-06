@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { createLewisDebris } from './lewis-debris.js'
+import { createProxyDebris } from './proxy-debris.js'
 import { Playback } from './playback.js'
 import { createImpactDust } from './impact-dust.js'
 
@@ -52,7 +54,7 @@ async function start() {
   const views = { default:[.21,.145,-.10], near:[.196,.105,-.091], top:[0,.86,.001],
     front:[-.19,.09,-.19], side:[.165,.084,-.165], back:[.19,.09,.19], battle:[.147,.095,-.133] }
   if (study) {
-    views.film = [.185,.175,.036]
+    views.film = [.214,.126,-.142]
     $('#view').add(new Option('Góc đối chiếu phim','film',true,true))
   }
   let shot
@@ -121,20 +123,6 @@ async function start() {
   action.play()
   const intact = node('KnightIntact')
   const fragments = node('KnightFragments')
-  const origins = fragments.children.map(part => part.position.clone())
-  const landingAngles = fragments.children.map((_,i) => 1.15 - (i%4)*.25)
-  const landingHeights = fragments.children.map((part,i) => {
-    const angle = landingAngles[i]
-    let bottom = Infinity
-    part.traverse(mesh => {
-      if (!mesh.isMesh) return
-      const vertices = mesh.geometry.attributes.position
-      for (let j=0; j<vertices.count; j++) {
-        bottom = Math.min(bottom,vertices.getX(j)*Math.sin(angle) + vertices.getY(j)*Math.cos(angle))
-      }
-    })
-    return -bottom
-  })
   const impact = manifest.events.Impact / manifest.sourceFps
   const socket = node('ImpactSocket')
   mixer.setTime(impact - 1/manifest.sourceFps)
@@ -143,7 +131,10 @@ async function start() {
   const contact = socket.getWorldPosition(new THREE.Vector3())
   const sweep = contact.clone().sub(beforeHit)
   sweep.y = 0
-  const dust = createImpactDust(contact, sweep.normalize(), square)
+  sweep.normalize()
+  const sampleDebris = study ? await createLewisDebris(fragments,manifest.fragments,contact,sweep,square,duration-impact) :
+    createProxyDebris(fragments,square)
+  const dust = createImpactDust(contact, sweep, square, study)
   const dustLayer = new THREE.Group()
   dustLayer.add(dust.cloud)
   scene.add(dustLayer)
@@ -153,7 +144,7 @@ async function start() {
   updateDustPreference()
   const location = name => {
     const obj = node(name)
-    const tail = manifest.tailLengths[name] ?? 0
+    const tail = manifest.tailLengths?.[name] ?? 0
     return obj.localToWorld(new THREE.Vector3(0, tail, 0)).toArray()
   }
   const qa = new URLSearchParams(window.location.search).has('qa')
@@ -164,32 +155,20 @@ async function start() {
     mixer.setTime(time)
     intact.visible = time < impact
     fragments.visible = !intact.visible && !clearDebris
-    if (clearDebris) dust.cloud.visible = false
-    else dust.sample(time-impact)
-    const u = Math.min(1, Math.max(0, (time-impact)/.48))
-    const tip = 1 - (1-u)**2
-    const spread = THREE.MathUtils.smoothstep(u,.16,1)
-    fragments.children.forEach((part, index) => {
-      part.position.copy(origins[index])
-      // The knight first tips as one figure in the direction of the sweep.
-      const angle = tip*.78
-      const origin = origins[index]
-      part.position.x = origin.x*Math.cos(angle) - origin.y*Math.sin(angle) -
-        square*(.30*tip + .052*index*spread)
-      const tiltedHeight = origin.x*Math.sin(angle) + origin.y*Math.cos(angle)
-      part.position.y = THREE.MathUtils.lerp(tiltedHeight,landingHeights[index],spread) +
-        square*.16*Math.sin(Math.PI*u)
-      part.position.z += square*((index%3)-1)*.35*spread
-      part.rotation.z = THREE.MathUtils.lerp(angle,landingAngles[index],spread)
-    })
+    dust.sample(clearDebris ? -1 : time-impact)
+    if (study) sampleDebris(time-impact,clearDebris)
+    else {
+      fragments.visible = !intact.visible && !clearDebris
+      sampleDebris(time-impact)
+    }
     const frame = time * manifest.sourceFps
     if (currentView === 'film' && shot !== 'manual') {
-      const close = frame >= manifest.events.Impact - 8
+      const close = frame >= manifest.events.WindUp
       if (shot !== close) {
         shot = close
-        orbit.target.set(close ? .004 : -.006, .046, close ? -.053 : -.066)
-        const offset = close ? new THREE.Vector3(.155,.114,.106) : new THREE.Vector3(...views.film)
-        camera.position.copy(orbit.target).addScaledVector(offset, 1.36)
+        orbit.target.set(close ? -.009 : -.016, .045, close ? -.058 : -.076)
+        const offset = close ? new THREE.Vector3(.184,.092,-.100) : new THREE.Vector3(...views.film)
+        camera.position.copy(orbit.target).addScaledVector(offset, 1.12)
         orbit.update()
       }
     }

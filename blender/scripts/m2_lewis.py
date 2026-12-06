@@ -1,8 +1,4 @@
-"""Build a local noncommercial study from the two original British Museum scans.
-
-Open the approved M1 .blend as the starting scene. Paths after -- are the queen
-GLB, knight GLB, sculpt master .blend and output directory. All transforms below are in scene metres.
-"""
+"""Build the Lewis cinematic lab from the licensed scans and sculpt master."""
 import hashlib
 import json
 import math
@@ -12,18 +8,37 @@ from pathlib import Path
 import bpy
 import bmesh
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from lewis_choreography import author, END, EVENTS, FPS
+from lewis_fracture import voronoi_cells
 
 queen_path, knight_path, sculpt_path, output = map(Path,sys.argv[sys.argv.index("--")+1:])
 sculpt_path=sculpt_path.resolve()
 output=output.resolve()
 output.mkdir(parents=True,exist_ok=True)
 scene=bpy.context.scene
-scene.frame_set(0)
-field=bpy.data.objects["Fixture"]
-rig=bpy.data.objects["QueenRig"]
-chair=bpy.data.objects["ThroneRoot"]
-knight=bpy.data.objects["KnightIntact"]
-parts=bpy.data.objects["KnightFragments"]
+scene.frame_start = 0
+scene.frame_end = END
+scene.render.fps = FPS
+scene.name = "Queen_Capture_Throne"
+
+
+def anchor(name, parent=None, location=(0,0,0)):
+    obj = bpy.data.objects.new(name,None)
+    obj.parent = parent
+    obj.location = location
+    scene.collection.objects.link(obj)
+    return obj
+
+
+field = anchor("Fixture",location=(.03,.03,0))
+field.rotation_euler.z = math.pi/4
+chair = anchor("ThroneRoot",field)
+knight = anchor("KnightIntact",field)
+parts = anchor("KnightFragments",field)
+bpy.context.view_layer.update()
 S=.06
 hashes=["1519c5c94de8d4a53726e5b9b426b7352198b098fb4a7713befa33610c758826",
         "f8e9f737547de339f722e4de717185bff95661a445860eceae0b76499121d7e4"]
@@ -75,22 +90,6 @@ def surface(obj):
     bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.000002)
     return bm
 
-def cut(bm,point,normal,slot):
-    """Split at one plane and cap newly exposed edges; preserve the photographic UVs."""
-    halves=[]
-    for clear in [False,True]:
-        half=bm.copy()
-        cut=bmesh.ops.bisect_plane(half,geom=list(half.verts)+list(half.edges)+list(half.faces),
-            plane_co=point,plane_no=normal,dist=1e-8,clear_inner=clear,clear_outer=not clear)
-        rim=[e for e in cut["geom_cut"] if isinstance(e,bmesh.types.BMEdge) and e.is_boundary]
-        if rim:
-            for poly in bmesh.ops.holes_fill(half,edges=rim,sides=0)["faces"]:
-                poly.material_index=slot
-                poly.smooth=False
-        halves.append(half)
-    bm.free()
-    return halves # negative half, positive half
-
 def piece(bm,template,name,parent,transform):
     mesh=bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
@@ -108,11 +107,6 @@ normalize(q,-math.pi/2,1)
 k=load_scan(knight_path,"KnightScan",hashes[1])
 # Both actors face one another in the fixture. Relative scaling is uniform.
 normalize(k,math.pi,1)
-for o in [bpy.data.objects["QueenSkin"],*knight.children,*parts.children,*chair.children]:
-    if o.type=="MESH":
-        bpy.data.objects.remove(o,do_unlink=True)
-# Keep the measured capture rig. Convert the scan at its seated pose to
-# rest coordinates for each bone, so the initial surface stays registered.
 height=1.64*S
 place=field.matrix_world @ Matrix.Translation((0,1.369*S,0)) @ Matrix.Scale(height,4)
 # Keep a separately inspectable, textured, seated baseline before any cuts.
@@ -143,7 +137,7 @@ bpy.ops.render.render(scene=reference.name,write_still=True)
 bpy.data.libraries.write(str(output/"intact-reference.blend"),{reference},fake_user=True,compress=True)
 bpy.data.scenes.remove(reference)
 # Keep the raw albedo and UVs; light the working copy as rough carved material.
-for obj in (q,k):
+for obj in (k,):
     source=obj.data.materials[0]
     albedo=next(n.image for n in source.node_tree.nodes if n.type=="TEX_IMAGE")
     mat=bpy.data.materials.new(obj.name+" aged ivory")
@@ -167,111 +161,56 @@ queen.parent = sculpt_rig
 sculpt_rig.parent = field
 throne.parent = chair
 throne.matrix_parent_inverse = Matrix.Identity(4)
-throne.matrix_basis = chair.matrix_world.inverted() @ place @ Matrix.Scale(1 / height, 4)
+sculpt_rig.location = (0,0,0)
+throne.matrix_basis = Matrix.Identity(4)
+grips = {side:anchor("Grip_"+side,chair,(sign*.135*height,.089*height,.533*height))
+         for side,sign in (("L",-1),("R",1))}
+author(scene,sculpt_rig,queen,chair,grips,height)
+for name,frame in EVENTS.items():
+    scene.timeline_markers.new(name,frame=frame)
 
-# One skin folds into the seated silhouette. The front of the skirt drapes to
-# the board; the rear rises onto the seat. Blend this corrective during rising.
-queen.shape_key_add(name="Basis")
-seat_pose = queen.shape_key_add(name="SeatedDrape")
-def ramp(a, b, x):
-    t = max(0, min(1, (x-a)/(b-a)))
-    return t*t*(3-2*t)
-for vert in seat_pose.data:
-    x, y, z = vert.co / height
-    low = 1-ramp(.12,.50,z)
-    back = ramp(-.14,.07,y)
-    vert.co.y -= height * (.18*low + .055*(1-ramp(.27,.56,z)))
-    vert.co.z += height * (.25*back*low - .055*ramp(.20,.57,z))
-for frame, value in [(0,1),(7,1),(20,0),(102,0),(115,.75),(120,1)]:
-    seat_pose.value = value
-    seat_pose.keyframe_insert(data_path="value", frame=frame)
-
-# Follow the approved planar path. IK targets track the M1 wrists through the
-# lift and swing. A neutral pose releases both arms as the queen settles.
-arm_targets = {}
-for side in ("L","R"):
-    target = bpy.data.objects.new("LewisWristTarget_"+side, None)
-    scene.collection.objects.link(target)
-    target.parent = field
-    arm_targets[side] = target
-    hand = sculpt_rig.pose.bones["Hand_"+side]
-    ik = hand.constraints.new("IK")
-    ik.target = target
-    ik.chain_count = 3
-    ik.use_stretch = False
-    for frame, influence in [(0,0),(10,.12),(32,1),(102,1),(120,0)]:
-        ik.influence = influence
-        ik.keyframe_insert(data_path="influence", frame=frame)
-root = rig.pose.bones["QueenRoot"]
-to_field = field.matrix_world.inverted() @ rig.matrix_world
-for frame in range(121):
-    scene.frame_set(frame)
-    grasp = ramp(12,32,frame)*(1-ramp(102,117,frame))
-    wrists = {}
-    for side, target in arm_targets.items():
-        wrists[side] = to_field @ rig.pose.bones["Fore_"+side].tail
-        socket = field.matrix_world.inverted() @ bpy.data.objects["Grip_"+side].matrix_world.translation
-        wrists[side] = wrists[side].lerp(socket,grasp)
-        target.location = wrists[side]
-        target.keyframe_insert(data_path="location", frame=frame)
-    travel = to_field @ root.head
-    travel.z = 0
-    heading = root.rotation_euler.y - math.pi
-    # Keep the shoulders within reach of the grip through the tilted sweep.
-    middle = (wrists["L"] + wrists["R"]) * .5
-    advance = Vector((middle.x-travel.x,middle.y-travel.y,0))
-    if advance.length > .021:
-        travel += advance.normalized() * (advance.length-.021) * grasp
-    turn = Matrix.Rotation(heading, 3, "Z")
-    for _ in range(4):
-        for side in ("L","R"):
-            arm = sculpt_rig.data.bones["UpperArm_"+side]
-            shoulder = travel + turn @ arm.head_local
-            reach = sum(sculpt_rig.data.bones[prefix+side].length for prefix in ("UpperArm_","Forearm_","Hand_")) - .001
-            delta = wrists[side] - shoulder
-            planar = Vector((delta.x,delta.y,0))
-            limit = math.sqrt(max(0,reach**2 - delta.z**2))
-            if planar.length > limit:
-                travel += planar.normalized()*(planar.length-limit)*grasp
-    sculpt_rig.location = travel
-    sculpt_rig.rotation_euler.z = heading
-    sculpt_rig.keyframe_insert(data_path="location",frame=frame)
-    sculpt_rig.keyframe_insert(data_path="rotation_euler",frame=frame)
-    chest = sculpt_rig.pose.bones["Chest"]
-    chest.rotation_mode = "XYZ"
-    chest.rotation_euler.x = rig.pose.bones["Torso"].rotation_euler.x*.65
-    chest.keyframe_insert(data_path="rotation_euler",frame=frame)
-scene.frame_set(0)
-
-# Keep the mounted knight intact until the marker. Four oblique cuts create
-# real fracture interiors while leaving mounted pose and surface UVs untouched.
 k.data.transform(Matrix.Scale(1.06*S,4))
 k.parent=knight
+# The Knight's marked square is shared by its visible scan and all fracture cells.
+victim_position = Vector((0,0,0))
+knight.location = parts.location = victim_position
+scene.frame_set(EVENTS["Impact"])
+matrix = chair.matrix_world
+# Pick an actual intersecting surface near the knight's upper body.
+def world_surface(obj):
+    return BVHTree.FromPolygons([obj.matrix_world @ v.co for v in obj.data.vertices],
+                                [tuple(f.vertices) for f in obj.data.polygons])
+
+
+contacts = world_surface(throne).overlap(world_surface(k))
+if not contacts:
+    raise ValueError("Throne misses the knight at Impact")
+target = knight.matrix_world @ Vector((0,0,.048))
+face = min({i for i,_ in contacts},
+           key=lambda i:(matrix @ throne.data.polygons[i].center-target).length_squared)
+anchor("ImpactSocket",chair,throne.data.polygons[face].center)
 k.data.materials.append(interior)
-cells=[surface(k)]
-for z,n in [(.26,(.22,-.1,1)),(.56,(-.18,.31,1)),(.80,(.12,-.14,1)),(.46,(1,.18,.16))]:
-    result=[]
-    for bm in cells:
-        p=Vector((0,0,z*S))
-        norm=Vector(n)
-        values=[norm.dot(v.co-p) for v in bm.verts]
-        if min(values)<0<max(values):
-            result.extend(cut(bm,p,n,len(k.data.materials)-1))
-        else:
-            result.append(bm)
-    cells=result
 records=[]
-for i,bm in enumerate(cells):
-    origin=sum((v.co for v in bm.verts),Vector())/len(bm.verts)
-    o=piece(bm,k,f"StoneShard_{i:02}",parts,Matrix.Translation(-origin))
-    o.location=origin
-    o.hide_set(True)
-    records.append(dict(node=o.name,translation=[origin.x,origin.z,-origin.y]))
-base=Path(__file__).resolve().parents[2]
-manifest=json.loads((base/"assets/lab/m1/manifest.json").read_text())
-scene.name="Queen_Capture_Throne"
+template=surface(k)
+for i,cell in enumerate(voronoi_cells(template,22,len(k.data.materials)-1)):
+    origin=sum((v.co for v in cell.verts),Vector())/len(cell.verts)
+    volume=abs(cell.calc_volume())
+    points=[v.co-origin for v in cell.verts]
+    directions=[Vector((x,y,z)) for x in range(-2,3) for y in range(-2,3)
+                for z in range(-2,3) if (x,y,z)!=(0,0,0)]
+    hull={tuple(max(points,key=direction.dot)) for direction in directions}
+    obj=piece(cell,k,f"StoneShard_{i:02}",parts,Matrix.Translation(-origin))
+    obj.location=origin
+    obj.hide_set(True)
+    records.append(dict(node=obj.name,translation=[origin.x,origin.z,-origin.y],
+                        collider=[c for x,y,z in sorted(hull) for c in (x,z,-y)],
+                        mass=volume*2200))
+template.free()
+if not 15 <= len(records) <= 25:
+    raise ValueError("Unexpected number of Voronoi cells")
+manifest=dict(schemaVersion=1,sourceFps=FPS,squareMeters=S,frames=END,events=EVENTS)
 scene.frame_set(0)
-scene.render.fps=30
+scene.render.fps=FPS
 bpy.ops.file.pack_all()
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(output/"lewis.blend"),compress=True)
@@ -282,8 +221,8 @@ for o in bpy.data.objects["KnightFragments"].children:
 bpy.ops.export_scene.gltf(filepath=str(output/"lewis.glb"),export_format="GLB",
     export_animation_mode="SCENE",export_frame_range=True,export_force_sampling=True,
     export_optimize_animation_size=False,export_anim_scene_split_object=False,export_extras=True)
-manifest.update(assetId="lewis-scan-study",assetVersion="0.2.0",model="lewis.glb",
-    status="rig-study",source="blender/scripts/m2_lewis.py",startPose="seated",endPose="seated",
+manifest.update(assetId="lewis-scan-study",assetVersion="0.3.0",model="lewis.glb",
+    status="rig-study",source="blender/scripts/m2_lewis.py",startPose="seated",endPose="hold",
     attribution="The British Museum, CC BY-NC-SA 4.0. Adapted for internal motion study.",
     sculptHash=hashlib.sha256(sculpt_path.read_bytes()).hexdigest(),
     albedoHashes={im.name:hashlib.sha256(im.packed_file.data).hexdigest() for im in bpy.data.images if im.packed_file and "_Albedo" in im.name},
