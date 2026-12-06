@@ -4,7 +4,7 @@ import { mkdir,writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import assert from 'node:assert/strict'
-const dst=resolve('../validation/latest/m2-scan')
+const dst=resolve(process.argv[2] || '../validation/latest/m2-sculpt-lab')
 await mkdir(dst,{recursive:true})
 const server=await preview({build:{outDir:'../validation/latest/lewis-web'},preview:{host:'127.0.0.1',port:0}})
 let browser
@@ -18,18 +18,34 @@ try {
  const display=await p.evaluate(()=>{
    const {clock,intact}=window.labTest
    const root=intact.parent
-   const scan=root.getObjectByName('QueenSeatedScan')
-   const pieces=[]
-   root.traverse(o=>{if(o.userData.articulatedQueen) pieces.push(o)})
+   const queen=root.getObjectByName('QueenUnified')
+   const throne=root.getObjectByName('ThroneUnified')
+   if (!queen?.isSkinnedMesh || !throne?.isMesh || root.getObjectByName('QueenSeatedScan')) {
+     throw Error('Expected one persistent skinned queen and one rigid throne')
+   }
+   // Check the hand tips after glTF conversion, in world coordinates (metres).
+   const fingerLength = Math.hypot(.173-.156,.222-.152,.363-.353)*.0984
+   for(let frame=32; frame<=102; frame++){
+     clock.seek(frame/30)
+     for(const side of ['L','R']){
+       const bone=queen.skeleton.bones.find(b=>b.name==='Hand_'+side)
+       const tip=bone.localToWorld(bone.position.clone().set(0,fingerLength,0))
+       const grip=root.getObjectByName('Grip_'+side)
+       if(tip.distanceTo(grip.getWorldPosition(grip.position.clone()))>.0006){
+         throw Error('Hand lost throne at frame '+frame+' ('+side+')')
+       }
+     }
+   }
    return [0,1,32,70,119,120].map(frame=>{
      clock.seek(frame/30)
-     return {frame,seated:scan.visible,parts:pieces.length,visible:pieces.filter(o=>o.visible).length}
+     return {frame,queenVisible:queen.visible,throneVisible:throne.visible,
+       seated:queen.morphTargetInfluences[queen.morphTargetDictionary.SeatedDrape]}
    })
  })
  for(const sample of display){
-   assert.ok(sample.parts>0)
-   assert.equal(sample.seated,sample.frame===0 || sample.frame===120)
-   assert.equal(sample.visible,sample.seated?0:sample.parts)
+   assert.ok(sample.queenVisible && sample.throneVisible)
+   if([0,120].includes(sample.frame)) assert.ok(sample.seated>.99)
+   if([32,70].includes(sample.frame)) assert.ok(sample.seated<.01)
  }
  const frames=[0,20,32,51,70,77,102,120],images=[]
  for (const view of ['film','side','front','back']){

@@ -6,7 +6,7 @@ Chủ dự án yêu cầu dùng đúng hai scan, giữ màu ngà nâu của hậ
 
 | Tác phẩm của The British Museum | SHA-256 của GLB đầu vào | Cách sử dụng |
 | --- | --- | --- |
-| [A queen from the Lewis chessmen](https://sketchfab.com/3d-models/a-queen-from-the-lewis-chessmen-af096aa7ca934f84b6d64c89a8e312d4) | `1519c5c94de8d4a53726e5b9b426b7352198b098fb4a7713befa33610c758826` | Giữ bản ngồi nguyên khối. Bản chuyển động tách ngai, giữ vương miện cứng, gắn rig và bổ sung bề mặt áo, chân, tay bị khuất. |
+| [A queen from the Lewis chessmen](https://sketchfab.com/3d-models/a-queen-from-the-lewis-chessmen-af096aa7ca934f84b6d64c89a8e312d4) | `1519c5c94de8d4a53726e5b9b426b7352198b098fb4a7713befa33610c758826` | Giữ scan đối chứng. Dựng một tượng hậu có khuôn mặt được phục hồi và áo chuông liên tục, cùng một ngai đặc có phù điêu. Bản chuyển động dùng hai mesh này trong suốt clip. |
 | [A knight from the Lewis chessmen](https://sketchfab.com/3d-models/a-knight-from-the-lewis-chessmen-4fc9d8d3be2d4284bcf64411891c1f2d) | `f8e9f737547de339f722e4de717185bff95661a445860eceae0b76499121d7e4` | Giữ ngựa và kỵ sĩ nguyên tư thế. Cắt bản sao thành các mảnh có mặt trong riêng cho cú va chạm. |
 
 Giấy phép ghi trong cả hai GLB là **CC BY-NC-SA 4.0**. Các bản chuyển thể của hai scan trong lab dùng cùng giấy phép. Bộ ảnh sản xuất và các GLB chuyển thể được dựng cục bộ. Quyền phát hành hoặc thương mại hóa còn mở theo ADR-003. [Điều khoản giấy phép](https://creativecommons.org/licenses/by-nc-sa/4.0/)
@@ -24,16 +24,25 @@ Codex xem 50 mẫu trong trình phát Chrome, từ 54,8 đến 59,7 giây, cách
 | 57,9–58,4 s | Cắt sang góc gần từ sau mã. Ngai đi ngang ở 58,1–58,2 s. Mã nghiêng/vỡ rõ ở 58,3–58,4 s. Bản lab lấy hai bố cục làm góc đối chiếu, giữ marker M1 ở khung 70. |
 | 58,5–59,1 s | Hậu giữ ngai bên kia thân, đầu ngai hạ nhẹ; phim cắt sang người chơi. Đặt ngai và ngồi lại tại e5 là phần hồi phục của lab. |
 
-## Tái lập trên Windows
+## Bản điêu khắc sau phản hồi PR #7
 
-Từ gốc repo, dùng Blender CLI 4.5.9 LTS. Các đầu ra cục bộ nằm dưới `validation/latest/m2-scan/`. Tệp `intact-reference.blend` giữ hai scan nguyên hình học để so sánh. Tệp `lewis.blend` chứa rig chuyển động và ngai đã tách. Bản M1 tiếp tục dùng đường dẫn lab mặc định.
+Chủ dự án yêu cầu sửa gốc hình học. Codex tiếp tục từ scene và script điêu khắc sơ bộ của dự án, thực hiện bằng Blender 4.5.9 LTS, kiểm tra hình học, xem ảnh cận và tự rà soát. Cổng mỹ thuật còn chờ chủ dự án.
+
+Hậu dùng nửa má lộ rõ của scan làm đối chứng cho vùng bị bàn tay che. Vương miện và phần đầu trên giữ trọng số cứng. Áo choàng mới gồm cầu vai phủ ngực, khóa áo nổi, hai vạt có nẹp, nếp dọc và gấu áo chạm bàn. Khi ngồi xuống, shape key `SeatedDrape` thay đổi độ rủ trên cùng bề mặt. Hai tay có chuỗi xương tới cổ tay và bàn tay. Bone Heat trên lưới đơn giản hóa cung cấp trọng số cho vùng chuyển tiếp, sau đó áp mặt nạ để tay áo và thân váy có thể cử động độc lập.
+
+Lưng ngoài và hoa bốn cánh hai bên ngai lấy mẫu từ scan. Hai xoắn ốc mặt trong, các đầu cuộn trên hai thành và dải chạm đan ở mặt trước là phần phục dựng. Bản dựng thử đầu lộ một gờ ngang ở cổ áo và mép răng cưa ở lưng ngai. Bản đã kiểm tra thu cổ áo dưới khăn trùm và lấy mẫu phù điêu theo hướng pháp tuyến trên khối đã đóng kín.
+
+## Tái lập trên Windows
 
 ```powershell
 $blender = '.\.local-tools\blender-4.5.9-windows-x64\blender.exe'
 $queen = "D:\Wizard's Chess Assets\a_queen_from_the_lewis_chessmen_reference_pack\00_source\a_queen_from_the_lewis_chessmen.glb"
 $knight = "D:\Wizard's Chess 3d\a_knight_from_the_lewis_chessmen.glb"
-& $blender --background --factory-startup --disable-autoexec blender/scenes/m1-proxy.blend --python-exit-code 1 --python blender/scripts/m2_lewis.py -- $queen $knight validation/latest/m2-scan
-& $blender --background --factory-startup --disable-autoexec validation/latest/m2-scan/lewis.blend --python-exit-code 1 --python blender/scripts/check_lewis_contact.py
+$master = 'validation/latest/m2-sculpt-master'
+$lab = 'validation/latest/m2-sculpt-lab'
+& $blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python blender/scripts/m2_step1_sculpt.py -- $queen $master
+& $blender --background --factory-startup --disable-autoexec blender/scenes/m1-proxy.blend --python-exit-code 1 --python blender/scripts/m2_lewis.py -- $queen $knight "$master/queen_step1.blend" $lab
+& $blender --background --factory-startup --disable-autoexec "$lab/lewis.blend" --python-exit-code 1 --python blender/scripts/check_lewis_sculpt.py --python blender/scripts/check_lewis_contact.py
 cd web-preview
 npm.cmd ci --ignore-scripts --no-fund
 npm.cmd run build
@@ -44,16 +53,16 @@ node scripts/lewis-smoke.mjs
 npm.cmd exec -- vite preview --host 127.0.0.1 --outDir ../validation/latest/lewis-web
 ```
 
-Mở `/lab.html?asset=lewis` ở địa chỉ loopback do Vite in ra. Script xác thực GLB và mã băm trước khi sao chép sang bản xem cục bộ. Bảng ảnh `poses.jpg`, video `film.mp4` ở tốc độ thường, `side.mp4` ở 0,5× và `browser.json` nằm cạnh scene. Đường cắt ở vạt áo và tay là các điểm cần xem khi chấm tư thế đứng; màu hậu ngà nâu khác màu đỏ của phim theo lựa chọn của chủ dự án.
+Mở `/lab.html?asset=lewis`. Thư mục master chứa scene, GLB hai tượng và ảnh cận `08_face.png`, `09_mantle.png`, `10_throne_inner.png`, `11_throne_back.png`, `12_throne_side.png`. Thư mục lab chứa `intact-reference.blend` đối chứng, scene hoạt ảnh, bảng ảnh `poses.jpg`, video `film.mp4` (1×), `side.mp4` (0,5×) và `browser.json`. Ảnh và bản chuyển thể chỉ được xuất cục bộ.
 
-## Kết quả trên bản xuất đã xem
+## Kiểm thử bản điêu khắc 0.2.0
 
-| Phạm vi | Kết quả |
+| Hạng mục | Kết quả |
 | --- | --- |
-| VIS-01, VIS-03, ASSET-02, ASSET-03 | Đã xem tám tư thế từ bốn góc trong Chrome. Bản ngồi dùng hình học nguyên khối ở khung 0 và 120. Bản đứng vẫn lộ ranh giới ở tay áo và vạt áo. Các bề mặt bị khuất trong cả phim và scan là phần tái dựng. Còn chờ duyệt mỹ thuật. |
-| ASSET-04, ASSET-05 | Chrome 158.0.8127.108 phát clip `Queen_Capture_Throne` dài 4 giây, một sự kiện Impact, tám mảnh. Blender 4.5.9 xác nhận lần giao nhau đầu tiên giữa ngai và mã ở khung 70 sau khi kiểm tra mọi khung từ 0. |
-| VIS-06, ASSET-07 | GLB 50.408.556 byte, SHA-256 `3010755f91259f11591f99e694de21d13cf08075dd35b3342f47f88733e8fca1`. SHA-256 của hai ảnh nhúng khớp texture nguồn. Validator ghi 0 lỗi và 5 cảnh báo `NODE_SKINNED_MESH_NON_ROOT` về transform cha của mesh có skin. Đã kiểm tra playback trên Chrome. |
-| Hồi quy | Build Vite thành công. Smoke M0 render và trả 404 đúng khi thiếu asset. Smoke M1 đạt T-01, kiểm tra số T-02, T-03 và điều khiển lab. |
-| Scene tái dựng | SHA-256 của `lewis.blend` đã mở lại là `bdda32e82641f7efde8054cb4322b112e212110b9d8db2ea7b2bf1fdcaf43fb4`. |
+| VIS-01/03, ASSET-02/03 | Hậu 64.996 đỉnh, ngai 48.002 đỉnh. Mỗi mesh có một thành phần liên thông, mọi cạnh có hai mặt và thể tích có dấu dương. 45.140 đỉnh nhận trọng số Bone Heat qua mặt nạ. Đầu và vương miện cứng trong kiểm tra trọng số. |
+| ASSET-04/05 | Sai lệch lớn nhất giữa đầu bàn tay và điểm nắm là 0,0034 mm trong Blender, đo từng khung 32–102. Ngai chạm mã lần đầu ở khung 70. Chrome phát một sự kiện và hiển thị tám mảnh. |
+| VIS-06, ASSET-07 | GLB lab 25.660.280 byte, SHA-256 `2370a8d74613e7b4971436d1455903cba09044b8c9f286453a7e51d8f96193d7`. Validator có 0 lỗi, 1 cảnh báo `NODE_SKINNED_MESH_NON_ROOT`. Script promote kiểm tra hai albedo đã bake và texture gốc của mã. Chi phí dịch vụ 0 credit. |
+| Tạo tác gốc đã kiểm tra | Scene điêu khắc SHA-256 `814c27cb6b1f9c4ec7226558318ddc81fd4e22bfb434251d0a484138ef219a57`. GLB đôi SHA-256 `906180c18367555e921ff817a9cfb1fb78e253d85e665ea5363474ea51733f07`. |
+| Hồi quy | Build Vite, smoke M0 và smoke M1 đạt trên Windows. Kiểm tra M2 dùng GLB thật và trình duyệt Chrome. |
 
-Bản thử tách cứng làm lộ đường cắt lớn khi vung. Bản hiện tại bổ sung hình học bên trong, vạt váy liền và dùng scan ngồi nguyên khối ở hai đầu clip. Góc phim đã được lùi ra sau khi bảng ảnh đầu tiên cho thấy vương miện bị cắt. Mức khớp 1:1 khi chuyển động vẫn chưa được xác nhận.
+Vùng má dưới bàn tay và mặt trong ngai không có đủ dữ liệu quan sát để xác nhận trùng bản gốc. Khi duyệt, xem đường viền má ở góc ba phần tư, độ rủ của vạt áo khi ngồi và độ sắc của các đầu cuộn quanh hoa bốn cánh.

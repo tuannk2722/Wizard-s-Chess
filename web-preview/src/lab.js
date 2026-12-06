@@ -26,6 +26,12 @@ async function start() {
   const key = new THREE.DirectionalLight(0xffe6bd, 2.6)
   key.position.set(-1, 2, 1)
   scene.add(key, gltf.scene)
+  if (study) {
+    // Light the face and the reverse-side scrolls as the sculpture turns.
+    const fill = new THREE.DirectionalLight(0xfff1df, 1.65)
+    fill.position.set(1, 1, -1)
+    scene.add(fill)
+  }
   const square = manifest.squareMeters
   const tile = new THREE.BoxGeometry(square, square*.12, square)
   const colors = [0x584138, 0xb79a79].map(color => new THREE.MeshStandardMaterial({ color }))
@@ -115,9 +121,6 @@ async function start() {
   action.play()
   const intact = node('KnightIntact')
   const fragments = node('KnightFragments')
-  const seatedScan = study ? node('QueenSeatedScan') : null
-  const articulated = []
-  if (seatedScan) gltf.scene.traverse(obj => { if (obj.userData.articulatedQueen) articulated.push(obj) })
   const origins = fragments.children.map(part => part.position.clone())
   const landingAngles = fragments.children.map((_,i) => 1.15 - (i%4)*.25)
   const landingHeights = fragments.children.map((part,i) => {
@@ -159,10 +162,6 @@ async function start() {
   const clock = new Playback(duration, impact, (time, { clearDebris = false } = {}) => {
     action.paused = false
     mixer.setTime(time)
-    if (seatedScan) {
-      seatedScan.visible = time <= 0 || time >= duration
-      for (const obj of articulated) obj.visible = !seatedScan.visible
-    }
     intact.visible = time < impact
     fragments.visible = !intact.visible && !clearDebris
     if (clearDebris) dust.cloud.visible = false

@@ -11,7 +11,7 @@ def surface(obj, graph):
 
 scene = bpy.context.scene
 impact = scene.timeline_markers["Impact"].frame
-chair = [o for o in bpy.data.objects["ThroneRoot"].children if o.get("articulatedQueen")]
+chair = [o for o in bpy.data.objects["ThroneRoot"].children if o.name == "ThroneUnified"]
 victim = bpy.data.objects["KnightScan"]
 tree = surface(victim, bpy.context.evaluated_depsgraph_get())
 # The chair's vertices are rigid. Reject distant pairs by their world bounds first.
