@@ -75,7 +75,7 @@ Giữ bản quét đứng yên đối chứng trong `intact-reference.blend`. Nh
 
 | Phạm vi | Kết quả đã đo |
 | --- | --- |
-| Hình học tư thế ngồi và đứng dậy | Blender 4.5.9 LTS kiểm tra giao nhau giữa bề mặt Hậu và Ngai ở từng khung 0–45. Không có cặp tam giác giao nhau trong đoạn này. Gấu váy sát mặt bàn trong các tư thế lấy mẫu. |
+| Hình học tư thế ngồi và đứng dậy | Blender 4.5.9 LTS kiểm tra giao nhau giữa bề mặt Hậu và Ngai ở toàn bộ 97 khung, từ 0 đến 96. Không phát hiện cặp tam giác giao nhau giữa hai mesh. Gấu váy sát mặt bàn trong các tư thế lấy mẫu. |
 | Chuyển động | Ngai chạm Mã lần đầu tại khung 68 (2,267 s). Tốc độ socket đo từ khung trước là 0,831 m/s. Mép thấp nhất của ngai ở khung 63 cách bàn 19,6 mm, khoảng 22% chiều cao ngồi. Sai lệch tay nắm lớn nhất 0,113 mm trong cả Blender và Chrome. |
 | PHYS-01/02/04/05 | 22 mảnh, khối lượng từ 0,29 đến 6,00 g. Sai lệch vị trí tại Impact so với transform ghép gốc dưới 0,01 mm. Kiểm tra tua ngược rồi phát lại cho cùng transform ở thời điểm đã lấy mẫu. Chrome 158.0.8127.108 chạy 21 vòng có bước thời gian lớn ở 0,5×, 1× và 2×, một Impact mỗi vòng, reset và skip dọn mảnh. Thêm một lượt phát qua nút Play trên tab. |
 | ASSET-07 | GLB 26.812.564 byte, 0 lỗi xác thực, 1 cảnh báo `NODE_SKINNED_MESH_NON_ROOT`. SHA-256 `1319f9f62f3fcd482812a878befacb1c8a980a240846afe1069f6ce5647162f0`. Scene lab SHA-256 `a7c087d06b468b937e75d74ed4a9fa7a71fa07787ec69c2953abdcc718b7e8fd`. |

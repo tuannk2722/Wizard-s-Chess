@@ -18,14 +18,13 @@ queen = bpy.data.objects["QueenUnified"]
 victim = surface(bpy.data.objects["KnightScan"], graph)
 socket = bpy.data.objects["ImpactSocket"]
 positions = []
-for frame in range(impact+1):
+for frame in range(scene.frame_start, scene.frame_end+1):
     scene.frame_set(frame)
     chair = surface(throne, graph)
-    hits = chair.overlap(victim)
-    if bool(hits) != (frame == impact):
+    if frame <= impact and bool(chair.overlap(victim)) != (frame == impact):
         raise ValueError(f"Unexpected throne/knight contact at frame {frame}")
-    if frame <= markers["GripOn"].frame:
-        assert not chair.overlap(surface(queen, graph)), f"Seated/rising queen crosses throne at frame {frame}"
+    if chair.overlap(surface(queen, graph)):
+        raise ValueError(f"Queen crosses throne at frame {frame}")
     positions.append(socket.matrix_world.translation.copy())
 
 start = markers["WindUp"].frame
@@ -35,5 +34,5 @@ impulse_speed = (positions[impact] - positions[impact-1]).length * scene.render.
 previous_max = max((b-a).length * scene.render.fps
                    for a,b in zip(positions[:start-1],positions[1:start]))
 assert impulse_speed > previous_max * 2
-print("PASS seated/rising mesh clearance and first impact", impact,
+print("PASS queen/throne clearance throughout the clip and first impact", impact,
       "swing frames", end-start, "socket speed m/s at impact", impulse_speed)
