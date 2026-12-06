@@ -24,6 +24,8 @@ Chủ dự án chốt hướng mỹ thuật cho hậu và mã ở M2. Cả hai l
 
 **Tại cổng M2.** Chủ dự án xem mẫu thực từ nhiều góc, ở tốc độ thường và chậm. SPEC §12.2 đề xuất từng tiêu chí mỹ thuật đạt ít nhất 4/5. Chủ dự án sẽ quyết định ngưỡng điểm sau khi xem mẫu sản xuất M2. Hồ sơ M1 có phép đo chân trụ, hai tay, điểm chạm và tâm ô trên proxy. [Bảng ảnh tiếp xúc của proxy](../../validation/m1/contacts.jpg) · [Kết quả đo](../validation/M1.md)
 
+**Cập nhật cho lab nội bộ ngày 06/12/2026.** Chủ dự án yêu cầu dùng chính scan hậu trong bộ tham chiếu và GLB mã đã cung cấp, giữ màu ngà nâu gốc của hậu trong lab, kế thừa chuyển động M1 và so với đoạn phim 0:55–1:00. Mã là quân bị ăn trong cảnh này. Hai GLB do The British Museum cung cấp với giấy phép CC BY-NC-SA 4.0. Giữ bản đối chứng nguyên vẹn và ghi rõ thay đổi trên bản dùng cho hoạt ảnh. Quyết định phát hành theo ADR-003 còn mở. [Điều khoản CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
 <a id="adr-003"></a>
 
 ## ADR-003 · Tên sản phẩm, phát hành và quyền sử dụng

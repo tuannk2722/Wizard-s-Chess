@@ -82,7 +82,7 @@ Trải nghiệm phải giữ hai giá trị đồng thời: **chơi cờ rõ rà
 
 ### 2.2. Yêu cầu mỹ thuật
 
-Chủ dự án đã chốt hướng tượng để bàn nguyên tác lấy cảm hứng Lewis và bề mặt gợi chất ngà hoặc đá cũ cho hậu, mã ở M2. Mẫu sản xuất sẽ được duyệt riêng. [ADR-002](decisions/baseline.md#adr-002)
+Đối với lab M2 nội bộ, chủ dự án chọn hai scan Lewis đã cung cấp làm thiết kế đích. Hậu giữ màu ngà nâu và chi tiết chạm gốc. Dùng scan nguyên vẹn để đối chiếu tư thế ngồi, còn chuyển động dùng mốc M1 theo ADR-010. Mẫu sản xuất và quyền phát hành sẽ được duyệt riêng. [ADR-002](decisions/baseline.md#adr-002)
 
 | ID | Priority | Requirement |
 |---|---|---|

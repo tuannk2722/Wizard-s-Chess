@@ -45,3 +45,5 @@ Get-FileHash validation/latest/assets/game-ready/m0-smoke/cube.glb
 ```
 
 Tham số cuối cùng là thư mục gốc đích. Dùng `.` để dựng lại mẫu thử nghiệm của kho lưu trữ trong `blender/scenes/` và `assets/game-ready/m0-smoke/`. Kịch bản (script) bắt đầu từ một scene trống, lưu và mở lại tệp `.blend`, sau đó xuất mesh ra định dạng GLB. Cả hai lệnh `npm run build` và `npm run dev` đều xác thực tệp GLB nguồn và đẩy (promote) tệp đó sang thư mục `public` được sinh tự động. Để khôi phục bản sao bị thiếu trong `public`, hãy chạy lại một trong hai lệnh trên. Nếu bước xác thực nguồn thất bại, cần sửa chữa hoặc tạo lại tệp nguồn. Luôn bảo toàn các tạo tác (artifact) đã rà soát trước đó trước khi thay thế chúng.
+
+Xem cách dựng hậu và mã Lewis từ hai bản quét, mở lab M2 và đối chiếu mẫu ở [hồ sơ M2](docs/validation/M2-Lewis.md).

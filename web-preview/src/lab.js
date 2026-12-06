@@ -10,7 +10,9 @@ const controls = [...document.querySelectorAll('button,input,select')]
 controls.forEach(el => { el.disabled = true })
 
 async function start() {
-  const base = './assets/m1/'
+  const study = new URLSearchParams(window.location.search).get('asset') === 'lewis'
+  const base = study ? './assets/lewis/' : './assets/m1/'
+  if (study) $('header p').textContent = 'M2 · Lewis Chessmen · The British Museum · CC BY-NC-SA 4.0'
   const response = await fetch(base + 'manifest.json')
   if (!response.ok) throw Error('manifest.json · HTTP ' + response.status)
   const manifest = await response.json()
@@ -43,6 +45,11 @@ async function start() {
   orbit.enablePan = false
   const views = { default:[.21,.145,-.10], near:[.196,.105,-.091], top:[0,.86,.001],
     front:[-.19,.09,-.19], side:[.165,.084,-.165], back:[.19,.09,.19], battle:[.147,.095,-.133] }
+  if (study) {
+    views.film = [.185,.175,.036]
+    $('#view').add(new Option('Góc đối chiếu phim','film',true,true))
+  }
+  let shot
   let currentView
   let move
   function view(animate = false) {
@@ -50,8 +57,13 @@ async function start() {
     const focus = new THREE.Vector3()
     if (name !== 'top') focus.set(-.006, name === 'near' || name === 'battle' ? .043 : .037, -.066)
     const offset = new THREE.Vector3(...views[name])
+    if (study && name !== 'top') {
+      focus.y += .011
+      offset.multiplyScalar(1.20)
+    }
     const cinematic = name === 'battle' || currentView === 'battle'
     currentView = name
+    shot = undefined
     move = null
     if (animate && cinematic && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const from = new THREE.Spherical().setFromVector3(camera.position.clone().sub(orbit.target))
@@ -79,6 +91,7 @@ async function start() {
   }
   view()
   orbit.addEventListener('start', () => { move = null })
+  orbit.addEventListener('start', () => { if (currentView === 'film') shot = 'manual' })
   $('#view').onchange = () => view(true)
   $('#camera').onclick = () => { $('#view').value = 'default'; view() }
   const resize = new ResizeObserver(() => {
@@ -102,15 +115,21 @@ async function start() {
   action.play()
   const intact = node('KnightIntact')
   const fragments = node('KnightFragments')
+  const seatedScan = study ? node('QueenSeatedScan') : null
+  const articulated = []
+  if (seatedScan) gltf.scene.traverse(obj => { if (obj.userData.articulatedQueen) articulated.push(obj) })
   const origins = fragments.children.map(part => part.position.clone())
   const landingAngles = fragments.children.map((_,i) => 1.15 - (i%4)*.25)
   const landingHeights = fragments.children.map((part,i) => {
-    const vertices = part.geometry.attributes.position
     const angle = landingAngles[i]
     let bottom = Infinity
-    for (let j=0; j<vertices.count; j++) {
-      bottom = Math.min(bottom,vertices.getX(j)*Math.sin(angle) + vertices.getY(j)*Math.cos(angle))
-    }
+    part.traverse(mesh => {
+      if (!mesh.isMesh) return
+      const vertices = mesh.geometry.attributes.position
+      for (let j=0; j<vertices.count; j++) {
+        bottom = Math.min(bottom,vertices.getX(j)*Math.sin(angle) + vertices.getY(j)*Math.cos(angle))
+      }
+    })
     return -bottom
   })
   const impact = manifest.events.Impact / manifest.sourceFps
@@ -140,6 +159,10 @@ async function start() {
   const clock = new Playback(duration, impact, (time, { clearDebris = false } = {}) => {
     action.paused = false
     mixer.setTime(time)
+    if (seatedScan) {
+      seatedScan.visible = time <= 0 || time >= duration
+      for (const obj of articulated) obj.visible = !seatedScan.visible
+    }
     intact.visible = time < impact
     fragments.visible = !intact.visible && !clearDebris
     if (clearDebris) dust.cloud.visible = false
@@ -161,6 +184,16 @@ async function start() {
       part.rotation.z = THREE.MathUtils.lerp(angle,landingAngles[index],spread)
     })
     const frame = time * manifest.sourceFps
+    if (currentView === 'film' && shot !== 'manual') {
+      const close = frame >= manifest.events.Impact - 8
+      if (shot !== close) {
+        shot = close
+        orbit.target.set(close ? .004 : -.006, .046, close ? -.053 : -.066)
+        const offset = close ? new THREE.Vector3(.155,.114,.106) : new THREE.Vector3(...views.film)
+        camera.position.copy(orbit.target).addScaledVector(offset, 1.36)
+        orbit.update()
+      }
+    }
     $('#seek').value = frame
     $('#frame').value = Math.round(frame)
   }, (id,time,next) => {
