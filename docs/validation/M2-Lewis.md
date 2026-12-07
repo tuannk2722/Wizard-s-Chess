@@ -1,5 +1,7 @@
 # M2 · Hậu và mã từ bản quét Lewis
 
+Lượt duyệt dáng ngồi và bàn tay trên master dựng từ scan được ghi ở [hồ sơ dáng ngồi M2](M2-dang-ngoi.md).
+
 ## Phạm vi và nguồn
 
 Chủ dự án yêu cầu dùng đúng hai scan, giữ màu ngà nâu của hậu và dựng lại nhịp từ đoạn phim tham chiếu. Codex phụ trách phân tích, dựng, kiểm thử và tự rà soát trên nhánh xuất phát từ `9c04f6e`. Chủ dự án duyệt ngoại hình và chuyển động. Không dùng dịch vụ tạo model. Chi phí nhà cung cấp 0 credit.
