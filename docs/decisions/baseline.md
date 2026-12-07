@@ -24,6 +24,8 @@ Chủ dự án chốt hướng mỹ thuật cho hậu và mã ở M2. Cả hai l
 
 **Tại cổng M2.** Chủ dự án xem mẫu thực từ nhiều góc, ở tốc độ thường và chậm. SPEC §12.2 đề xuất từng tiêu chí mỹ thuật đạt ít nhất 4/5. Chủ dự án sẽ quyết định ngưỡng điểm sau khi xem mẫu sản xuất M2. Hồ sơ M1 có phép đo chân trụ, hai tay, điểm chạm và tâm ô trên proxy. [Bảng ảnh tiếp xúc của proxy](../../validation/m1/contacts.jpg) · [Kết quả đo](../validation/M1.md)
 
+**Cập nhật cho lab nội bộ ngày 06/12/2026.** Chủ dự án yêu cầu dùng chính scan hậu trong bộ tham chiếu và GLB mã đã cung cấp, giữ màu ngà nâu gốc của hậu trong lab, kế thừa chuyển động M1 và so với đoạn phim 0:55–1:00. Mã là quân bị ăn trong cảnh này. Hai GLB do The British Museum cung cấp với giấy phép CC BY-NC-SA 4.0. Giữ bản đối chứng nguyên vẹn và ghi rõ thay đổi trên bản dùng cho hoạt ảnh. Quyết định phát hành theo ADR-003 còn mở. [Điều khoản CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
 <a id="adr-003"></a>
 
 ## ADR-003 · Tên sản phẩm, phát hành và quyền sử dụng
@@ -92,3 +94,5 @@ SPEC §10 đề xuất dùng chung hình học, texture và clip khi phù hợp,
 Chủ dự án yêu cầu M2 kế thừa hai tay nắm mép trên tựa lưng và cú quét theo chiều kim đồng hồ khi nhìn từ trên xuống của proxy `0.2.1`. Có thể tinh chỉnh nhịp trên mẫu sản xuất. Với clip proxy dài 4 giây ở 30 FPS, marker `Impact` nằm tại khung 70. Khi chỉnh nhịp, xuất lại marker theo clip và kiểm tra va chạm theo SPEC §4.3, §7.6. [Manifest của proxy](../../assets/lab/m1/manifest.json) · [Ảnh đường quét nhìn từ trên](../../validation/m1/sweep.jpg)
 
 Chủ dự án đã cung cấp đoạn 0:55–1:00 của clip chính thức. Hồ sơ M1 ghi chi tiết hậu tiến tới, đổi hướng, quét ngai và mã nghiêng. Góc máy và chuyển cảnh che một phần bàn tay. Quỹ đạo 3D chính xác và thế cờ toàn bàn trong phim còn chưa xác định. Việc đặt lại ngai và ngồi ở e5 là lựa chọn của dự án. [Đối chiếu theo mốc thời gian và liên kết nguồn](../validation/M1.md)
+
+**Cập nhật cho bản lab M2 sau phản hồi PR #7.** Chủ dự án yêu cầu dựng chuyển động mới với trượt khi ngồi (0–0,8 s), đứng và nắm (0,8–1,5 s), nhấc ngai lấy đà (1,5–2,1 s), quét trong 7–9 khung và ghìm lại đến 3,2 s. Chọn kết thúc bằng tư thế đứng giữ ngai để giữ hình dáng cảnh tham chiếu. Impact tính theo khung tiếp xúc mới. Mã dùng 15–25 mảnh Voronoi và Rapier theo SPEC §8. [Hồ sơ kiểm thử M2](../validation/M2-Lewis.md)

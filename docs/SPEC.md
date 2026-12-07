@@ -77,12 +77,12 @@ Trải nghiệm phải giữ hai giá trị đồng thời: **chơi cờ rõ rà
 - Phim tham chiếu: *Harry Potter and the Philosopher's Stone* (2001). Clip chính thức *Christmas Preparations at Hogwarts* cho thấy Harry và Ron chơi cờ trước kỳ nghỉ [R01]. Phân cảnh bộ cờ nhỏ được xác định là tại bàn Gryffindor trong Great Hall; bối cảnh common room là lựa chọn sáng tạo của dự án. (https://www.youtube.com/watch?v=nwujZ8M_tDo)
 - The Met xác nhận bộ cờ Lewis Chessmen được dùng trong phim; hành động đặc trưng là hậu rời ngai, nắm ngai và đánh vào mã [R02]. Thiết kế bộ cờ khổng lồ cuối phim không phải reference chính.
 - Lewis Chessmen là hiện vật điêu khắc trung cổ, có nhiều biến thể [R03]. Dùng hình dáng lịch sử làm nguồn thiết kế; không giả định có một bộ hình học duy nhất.
-- Chủ dự án đã cung cấp clip chính thức ở 0:55–1:00. Góc quay và phần bàn tay bị che giới hạn việc xác định quỹ đạo 3D, kích thước đạo cụ và nhịp chính xác của phim. Với mẫu M2, giữ cách nắm và chiều vung đã duyệt trên proxy, cho phép tinh chỉnh nhịp. Đặt lại ngai, ngồi ở e5 và số mảnh vỡ là lựa chọn của dự án. [ADR-010](decisions/baseline.md#adr-010) · [Đối chiếu M1](validation/M1.md)
+- Chủ dự án đã cung cấp clip chính thức ở 0:55–1:00. Góc quay và phần bàn tay bị che giới hạn việc xác định quỹ đạo 3D, kích thước đạo cụ và nhịp chính xác của phim. Mẫu M2 dùng clip Blender dài 3,2 giây do dự án dựng theo nhịp tham chiếu. Hậu nắm tựa lưng bằng hai tay, quét theo chiều kim đồng hồ và giữ ngai sau cú đánh. [ADR-010](decisions/baseline.md#adr-010) · [Đối chiếu M1](validation/M1.md)
 - Cảnh mẫu được tái hiện bằng một fixture cờ hợp lệ riêng, không tuyên bố là vị trí toàn bàn cờ nguyên bản trong phim.
 
 ### 2.2. Yêu cầu mỹ thuật
 
-Chủ dự án đã chốt hướng tượng để bàn nguyên tác lấy cảm hứng Lewis và bề mặt gợi chất ngà hoặc đá cũ cho hậu, mã ở M2. Mẫu sản xuất sẽ được duyệt riêng. [ADR-002](decisions/baseline.md#adr-002)
+Đối với lab M2 nội bộ, chủ dự án chọn hai scan Lewis đã cung cấp làm thiết kế đích. Hậu giữ màu ngà nâu và chi tiết chạm gốc. Dùng scan nguyên vẹn để đối chiếu tư thế ngồi, còn chuyển động theo nhịp M2 trong ADR-010. Mẫu sản xuất và quyền phát hành sẽ được duyệt riêng. [ADR-002](decisions/baseline.md#adr-002)
 
 | ID | Priority | Requirement |
 |---|---|---|
