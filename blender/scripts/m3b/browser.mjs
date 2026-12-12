@@ -1,0 +1,65 @@
+// Local QA only. Use the project's installed packages without running promotion.
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+const [repo, folder] = process.argv.slice(2)
+const require = createRequire(resolve(repo, 'web-preview/package.json'))
+const { chromium } = require('playwright-core')
+const { validateBytes } = require('gltf-validator')
+const three = resolve(repo, 'web-preview/node_modules/three')
+const counts = JSON.parse(await readFile(resolve(folder, 'mesh-counts.json')))
+const report = {}
+const browser = await chromium.launch(process.env.CHROME_PATH
+  ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' })
+try {
+  for (const [name, meshes] of Object.entries(counts)) {
+    const glb = await readFile(resolve(folder, name+'.glb'))
+    const check = await validateBytes(glb, {maxIssues: 10})
+    const page = await browser.newPage({viewport: {width: 760, height: 760}})
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    const files = ['build/three.module.js', 'build/three.core.js',
+      'examples/jsm/loaders/GLTFLoader.js', 'examples/jsm/utils/BufferGeometryUtils.js',
+      'examples/jsm/utils/SkeletonUtils.js']
+    await page.route('**/*', async route => {
+      const file = new URL(route.request().url()).pathname.slice(1)
+      if (!file) return route.fulfill({contentType:'text/html', body:
+        '<body style="margin:0"><script type="importmap">{"imports":{"three":"/build/three.module.js"}}</script></body>'})
+      if (file === 'sample.glb') return route.fulfill({contentType:'model/gltf-binary', body:glb})
+      if (!files.includes(file)) return route.abort()
+      return route.fulfill({contentType:'text/javascript', path:resolve(three, file)})
+    })
+    await page.goto('http://localhost/')
+    const actual = await page.evaluate(async queen => {
+      const T = await import('three')
+      const {GLTFLoader} = await import('/examples/jsm/loaders/GLTFLoader.js')
+      const {scene} = await new GLTFLoader().loadAsync('/sample.glb')
+      const renderer = new T.WebGLRenderer({antialias:true, preserveDrawingBuffer:true})
+      renderer.setSize(760, 760)
+      renderer.setClearColor(0x192633)
+      document.body.append(renderer.domElement)
+      const size = queen ? .023 : .006
+      const camera = new T.OrthographicCamera(-size,size,size,-size,.00001,2)
+      camera.position.set(.012,-.09,.055)
+      camera.lookAt(0,0,0)
+      const light = new T.DirectionalLight(0xffffff,2.3)
+      light.position.set(-1,-2,1)
+      scene.add(light, new T.HemisphereLight(0xfff8eb,0xe2f1ff,1.7))
+      renderer.render(scene,camera)
+      return {triangles:renderer.info.render.triangles, error:renderer.getContext().getError()}
+    }, name === 'queen_body')
+    await page.screenshot({path:resolve(folder, name+'-browser.png')})
+    await page.close()
+    report[name] = {actual, errors, validator:check.issues, version:check.validatorVersion}
+    console.log(name, actual, errors, check.issues)
+    await writeFile(resolve(folder,'browser.json'),JSON.stringify(report,null,2))
+    assert.equal(actual.triangles,Object.values(meshes).reduce((a,b)=>a+b,0))
+    assert.equal(actual.error,0)
+    assert.equal(check.issues.numErrors,0)
+    assert.deepEqual(errors,[])
+  }
+} finally {
+  await browser.close()
+}
