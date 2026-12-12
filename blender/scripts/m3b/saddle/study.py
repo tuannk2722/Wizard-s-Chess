@@ -15,7 +15,7 @@ scene=bpy.context.scene
 scene.unit_settings.system='METRIC'
 scene.unit_settings.length_unit='MILLIMETERS'
 drape='--drape' in sys.argv
-stage='R6b' if drape else 'R6'
+stage='R6c' if (out/'belly.json').exists() else ('R6b' if drape else 'R6')
 scene.name=stage+' | Saddle study'
 scene.display.shading.color_type='MATERIAL'
 palette={'horse':(.56,.46,.33),'seat':(.31,.105,.049),'frame':(.79,.46,.12),'strap':(.16,.06,.029)}
@@ -47,7 +47,7 @@ for key,(v,f) in assets(out):
         attr.data.foreach_set('value',np.arange(len(f))>=len(f)-count)
     obj['stage']=stage+' / sample'
 if drape:
-    tack=bpy.data.collections.new('R6b | Saddle and cloth')
+    tack=bpy.data.collections.new(stage+' | Saddle and cloth')
     scene.collection.children.link(tack)
     for key,obj in parts.items():
         if key=='horse':
@@ -91,6 +91,7 @@ def view(label,direction,center=(0,-4,27),span=64,only=None,neutral=False):
         obj.hide_render=only is not None and obj.name not in only
     shot(out,label,center,direction,span,neutral=neutral)
 if drape:
+    view('belly',(0,0,-1),(0,0,24),52,['horse'])
     view('body',(1,0,0),only=['horse'])
     view('body3',(1,-.42,.19),span=71,only=['horse'])
     view('cloth',(1,.24,.15),(0,1,30),43,['seat'])

@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$Repo,
     [Parameter(Mandatory=$true)][ValidatePattern('^m3b-[a-zA-Z0-9_-]+$')][string]$RunName,
-    [Parameter(Mandatory=$true)][ValidateSet('hem','saddle','drape')][string]$Task,
+    [Parameter(Mandatory=$true)][ValidateSet('hem','saddle','drape','belly','shields')][string]$Task,
     [string]$Blender='C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
 )
 $env:PYTHONUTF8='1'
@@ -19,22 +19,29 @@ if($Task -eq 'hem'){
     $Steps='hem','fairing','dress','validate','contact','clearances','hem_review'
     $Group='mantles'
     $Audit='check_fit'
+}elseif($Task -eq 'shields'){
+    $Steps='freeze','study','verify','oval','review'
+    $Group='shields'
+    $Audit='audit'
 }else{
     $Steps='capture_horse','cut','cap','fit','boots','study','plates_horse'
     if($Task -eq 'drape'){
         $Steps='capture_horse','blanket','cap','flanks','fit','boots','study','compare_horse'
+    }
+    if($Task -eq 'belly'){
+        $Steps='belly','fit','boots','study','belly_plate'
     }
     $Group='saddle'
     $Audit='audit'
 }
 foreach($Step in $Steps){
     $Script="$PSScriptRoot/$Group/$Step.py"
-    if($Step -in 'hem','hem_review','cut','plates_horse','blanket','flanks','compare_horse'){
+    if($Step -in 'hem','hem_review','cut','plates_horse','blanket','flanks','compare_horse','belly','belly_plate','review'){
         Invoke-GeometryStep $Step python @($Script,$Folder)
     }else{
         $Arguments=@('--background','--factory-startup','--disable-autoexec',
             '--python-exit-code','1','--python',$Script,'--')
-        if($Task -eq 'drape'){ $Arguments+='--drape' }
+        if($Task -in 'drape','belly'){ $Arguments+='--drape' }
         Invoke-GeometryStep $Step $Blender ($Arguments+@($Folder))
     }
 }

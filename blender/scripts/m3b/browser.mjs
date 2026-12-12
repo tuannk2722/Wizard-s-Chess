@@ -47,7 +47,8 @@ try {
       : null
     const mantle = process.argv.includes('--mantles') ? name : null
     const saddle = process.argv.includes('--saddle')
-    const actual = await page.evaluate(async ({ figure, waist, arms, mantle, saddle, parts }) => {
+    const shields = process.argv.includes('--shields')
+    const actual = await page.evaluate(async ({ figure, waist, arms, mantle, saddle, shields, parts }) => {
       const T = await import('three')
       const {GLTFLoader} = await import('/examples/jsm/loaders/GLTFLoader.js')
       const loader = new GLTFLoader()
@@ -81,6 +82,13 @@ try {
         camera.updateProjectionMatrix()
         light.position.set(2,5,4)
         scene.overrideMaterial = new T.MeshStandardMaterial({color:0xede0c4, roughness:.88, side:T.DoubleSide})
+      }
+      if (shields) {
+        camera.zoom = size/.032
+        camera.position.set(.074,.011,-.107)
+        camera.lookAt(-.005,-.006,.002)
+        camera.updateProjectionMatrix()
+        light.position.set(-2,4,-3)
       }
       if (saddle) {
         camera.zoom = size/.036
@@ -128,7 +136,7 @@ try {
         visible = renderer.info.render.triangles
       }
       return {triangles, visible, ...(mantle && {morphs}), error:renderer.getContext().getError()}
-    }, {figure:name !== 'king_scabbard', waist, arms, mantle, saddle, parts})
+    }, {figure:name !== 'king_scabbard', waist, arms, mantle, saddle, shields, parts})
     await page.screenshot({path:resolve(folder, name+'-browser.png')})
     await page.close()
     report[name] = {actual, errors, validator:check.issues, version:check.validatorVersion}

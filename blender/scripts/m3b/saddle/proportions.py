@@ -45,6 +45,8 @@ def assets(out):
     for name in ('horse','seat'):
         d=np.load(out/(name+'-closed.npz'))
         v=padding(np.load(out/'flanks.npy')) if name=='horse' else shape(recess(d['v']))
+        if (out/'belly.json').exists():
+            v=np.load(out/(name+'-round.npy'))
         yield name,(v,d['f'])
     for side,sign in [('L',1),('R',-1)]:
         ring,f=stirrup(sign)
