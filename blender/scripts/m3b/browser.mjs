@@ -32,7 +32,10 @@ try {
       return route.fulfill({contentType:'text/javascript', path:resolve(three, file)})
     })
     await page.goto('http://localhost/')
-    const actual = await page.evaluate(async figure => {
+    const waist = process.argv.includes('--waist')
+      ? JSON.parse(await readFile(resolve(folder, name+'-profile.json')))
+      : null
+    const actual = await page.evaluate(async ({ figure, waist }) => {
       const T = await import('three')
       const {GLTFLoader} = await import('/examples/jsm/loaders/GLTFLoader.js')
       const {scene} = await new GLTFLoader().loadAsync('/sample.glb')
@@ -48,14 +51,31 @@ try {
       light.position.set(-1,-2,1)
       scene.add(light, new T.HemisphereLight(0xfff8eb,0xe2f1ff,1.7))
       renderer.render(scene,camera)
-      return {triangles:renderer.info.render.triangles, error:renderer.getContext().getError()}
-    }, name !== 'king_scabbard')
+      const triangles = renderer.info.render.triangles
+      let visible = triangles
+      if (waist) {
+        scene.traverse(obj => {
+          // Count the whole body including boots outside the close-up.
+          if (obj.isMesh) obj.frustumCulled = false
+          if (obj.name.includes('fabric')) obj.visible = false
+        })
+        const y = (waist.seam+waist.knee)*.0005
+        camera.position.set(.017,y,.09)
+        camera.lookAt(0,y,0)
+        camera.zoom = 2*size / ((waist.seam-waist.knee)*.00136)
+        camera.updateProjectionMatrix()
+        renderer.render(scene,camera)
+        visible = renderer.info.render.triangles
+      }
+      return {triangles, visible, error:renderer.getContext().getError()}
+    }, {figure:name !== 'king_scabbard', waist})
     await page.screenshot({path:resolve(folder, name+'-browser.png')})
     await page.close()
     report[name] = {actual, errors, validator:check.issues, version:check.validatorVersion}
     console.log(name, actual, errors, check.issues)
     await writeFile(resolve(folder,'browser.json'),JSON.stringify(report,null,2))
     assert.equal(actual.triangles,Object.values(meshes).reduce((a,b)=>a+b,0))
+    if (waist) assert.equal(actual.visible,meshes[name+'.figure'])
     assert.equal(actual.error,0)
     assert.equal(check.issues.numErrors,0)
     assert.deepEqual(errors,[])
