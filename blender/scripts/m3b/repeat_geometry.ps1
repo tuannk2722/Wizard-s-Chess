@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$Repo,
     [Parameter(Mandatory=$true)][ValidatePattern('^m3b-[a-zA-Z0-9_-]+$')][string]$RunName,
-    [Parameter(Mandatory=$true)][ValidateSet('hem','saddle','drape','belly','shields')][string]$Task,
+    [Parameter(Mandatory=$true)][ValidateSet('hem','saddle','drape','belly','shields','fuller','thrones')][string]$Task,
     [string]$Blender='C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
 )
 $env:PYTHONUTF8='1'
@@ -19,6 +19,10 @@ if($Task -eq 'hem'){
     $Steps='hem','fairing','dress','validate','contact','clearances','hem_review'
     $Group='mantles'
     $Audit='check_fit'
+}elseif($Task -eq 'thrones'){
+    $Steps='capture_seats','surface_check','fit_seats','study','contacts','tangent','review'
+    $Group='thrones'
+    $Audit='audit'
 }elseif($Task -eq 'shields'){
     $Steps='freeze','study','verify','oval','review'
     $Group='shields'
@@ -28,7 +32,7 @@ if($Task -eq 'hem'){
     if($Task -eq 'drape'){
         $Steps='capture_horse','blanket','cap','flanks','fit','boots','study','compare_horse'
     }
-    if($Task -eq 'belly'){
+    if($Task -in 'belly','fuller'){
         $Steps='belly','fit','boots','study','belly_plate'
     }
     $Group='saddle'
@@ -36,12 +40,14 @@ if($Task -eq 'hem'){
 }
 foreach($Step in $Steps){
     $Script="$PSScriptRoot/$Group/$Step.py"
-    if($Step -in 'hem','hem_review','cut','plates_horse','blanket','flanks','compare_horse','belly','belly_plate','review'){
-        Invoke-GeometryStep $Step python @($Script,$Folder)
+    if($Step -in 'hem','hem_review','cut','plates_horse','blanket','flanks','compare_horse','belly','belly_plate','review','tangent'){
+        $Arguments=@($Script)
+        if($Task -eq 'fuller' -and $Step -eq 'belly'){ $Arguments+='--fuller' }
+        Invoke-GeometryStep $Step python ($Arguments+@($Folder))
     }else{
         $Arguments=@('--background','--factory-startup','--disable-autoexec',
             '--python-exit-code','1','--python',$Script,'--')
-        if($Task -in 'drape','belly'){ $Arguments+='--drape' }
+        if($Task -in 'drape','belly','fuller'){ $Arguments+='--drape' }
         Invoke-GeometryStep $Step $Blender ($Arguments+@($Folder))
     }
 }

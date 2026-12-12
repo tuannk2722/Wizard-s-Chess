@@ -1,6 +1,6 @@
 """Build a separate, editable horse and tack study. Do not place a rider."""
 from pathlib import Path
-import sys
+import sys,json
 import bpy,bmesh
 import numpy as np
 from mathutils import Vector
@@ -15,7 +15,7 @@ scene=bpy.context.scene
 scene.unit_settings.system='METRIC'
 scene.unit_settings.length_unit='MILLIMETERS'
 drape='--drape' in sys.argv
-stage='R6c' if (out/'belly.json').exists() else ('R6b' if drape else 'R6')
+stage=json.loads((out/'belly.json').read_text()).get('stage','R6c') if (out/'belly.json').exists() else ('R6b' if drape else 'R6')
 scene.name=stage+' | Saddle study'
 scene.display.shading.color_type='MATERIAL'
 palette={'horse':(.56,.46,.33),'seat':(.31,.105,.049),'frame':(.79,.46,.12),'strap':(.16,.06,.029)}

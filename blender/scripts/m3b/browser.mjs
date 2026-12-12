@@ -48,7 +48,8 @@ try {
     const mantle = process.argv.includes('--mantles') ? name : null
     const saddle = process.argv.includes('--saddle')
     const shields = process.argv.includes('--shields')
-    const actual = await page.evaluate(async ({ figure, waist, arms, mantle, saddle, shields, parts }) => {
+    const throne = process.argv.includes('--thrones') ? name : null
+    const actual = await page.evaluate(async ({ figure, waist, arms, mantle, saddle, shields, throne, parts }) => {
       const T = await import('three')
       const {GLTFLoader} = await import('/examples/jsm/loaders/GLTFLoader.js')
       const loader = new GLTFLoader()
@@ -57,7 +58,7 @@ try {
         for (let i=0; i<parts; i++) buffers.push(await (await fetch('/part-'+i)).arrayBuffer())
         return loader.parseAsync(await new Blob(buffers).arrayBuffer(), '')
       }
-      const {scene} = await (mantle ? loadParts() : loader.loadAsync('/sample.glb'))
+      const {scene} = await (mantle || throne ? loadParts() : loader.loadAsync('/sample.glb'))
       const renderer = new T.WebGLRenderer({antialias:true, preserveDrawingBuffer:true})
       renderer.setSize(760, 760)
       renderer.setClearColor(0x192633)
@@ -82,6 +83,14 @@ try {
         camera.updateProjectionMatrix()
         light.position.set(2,5,4)
         scene.overrideMaterial = new T.MeshStandardMaterial({color:0xede0c4, roughness:.88, side:T.DoubleSide})
+      }
+      if (throne) {
+        const height = throne === 'king_throne' ? .08349 : .0636
+        camera.zoom = size/(height*.69)
+        camera.position.set(.076,.095,.121)
+        camera.lookAt(0,height*.5,0)
+        camera.updateProjectionMatrix()
+        light.position.set(-2,4,3)
       }
       if (shields) {
         camera.zoom = size/.032
@@ -136,7 +145,7 @@ try {
         visible = renderer.info.render.triangles
       }
       return {triangles, visible, ...(mantle && {morphs}), error:renderer.getContext().getError()}
-    }, {figure:name !== 'king_scabbard', waist, arms, mantle, saddle, shields, parts})
+    }, {figure:name !== 'king_scabbard', waist, arms, mantle, saddle, shields, throne, parts})
     await page.screenshot({path:resolve(folder, name+'-browser.png')})
     await page.close()
     report[name] = {actual, errors, validator:check.issues, version:check.validatorVersion}

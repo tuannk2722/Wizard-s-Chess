@@ -17,15 +17,18 @@ def check(out):
     assert len(parts)==6 and fits['away_from_rim']==0
     drape=(out/'dimensions.json').exists() or (out/'belly.json').exists()
     if (out/'belly.json').exists():
-        from belly import round_sides
+        from belly import round_sides,fuller
         from proportions import assets
-        base=out.parent/'m3b-r6b'
+        wide=read(out/'belly.json').get('stage')=='R6d'
+        base=out.parent/('m3b-r6c' if wide else 'm3b-r6b')
+        if wide:
+            previous(base,{'belly.json','horse-round.npy','seat-round.npy'})
         previous(base,{'horse-closed.npz','flanks.npy','seat-closed.npz','views/body3.png'})
         shapes=dict(assets(out))
         for name,(v,f) in assets(base):
             actual,faces=shapes[name]
             if name in ('horse','seat'):
-                v=round_sides(v,.52 if name=='horse' else .19)
+                v=fuller(v,1.14) if wide else round_sides(v,.52 if name=='horse' else .19)
             assert np.array_equal(actual,v) and np.array_equal(f,faces)
     if drape:
         assert fits["rim_pairs"]==0
