@@ -35,7 +35,10 @@ try {
     const waist = process.argv.includes('--waist')
       ? JSON.parse(await readFile(resolve(folder, name+'-profile.json')))
       : null
-    const actual = await page.evaluate(async ({ figure, waist }) => {
+    const arms = process.argv.includes('--arms')
+      ? JSON.parse(await readFile(resolve(folder, name+'-joints.json')))
+      : null
+    const actual = await page.evaluate(async ({ figure, waist, arms }) => {
       const T = await import('three')
       const {GLTFLoader} = await import('/examples/jsm/loaders/GLTFLoader.js')
       const {scene} = await new GLTFLoader().loadAsync('/sample.glb')
@@ -50,6 +53,7 @@ try {
       const light = new T.DirectionalLight(0xffffff,2.3)
       light.position.set(-1,-2,1)
       scene.add(light, new T.HemisphereLight(0xfff8eb,0xe2f1ff,1.7))
+      if (arms) scene.traverse(obj => { if (obj.isMesh) obj.frustumCulled = false })
       renderer.render(scene,camera)
       const triangles = renderer.info.render.triangles
       let visible = triangles
@@ -67,15 +71,30 @@ try {
         renderer.render(scene,camera)
         visible = renderer.info.render.triangles
       }
+      if (arms) {
+        scene.traverse(obj => {
+          if (/fabric|sleeve/.test(obj.name)) obj.visible = false
+        })
+        scene.overrideMaterial = new T.MeshStandardMaterial({color:0xeed8b5, roughness:.82})
+        light.position.set(2,5,4)
+        const {center, frame, start} = arms.L
+        const [x,y,z] = center.map((v,i) => (v + frame[i][2]*start*.43)*.001)
+        camera.position.set(x+.028,z+.009,-y+.085)
+        camera.lookAt(x,z,-y)
+        camera.zoom = 2*size / ((29-start)*.001)
+        camera.updateProjectionMatrix()
+        renderer.render(scene,camera)
+        visible = renderer.info.render.triangles
+      }
       return {triangles, visible, error:renderer.getContext().getError()}
-    }, {figure:name !== 'king_scabbard', waist})
+    }, {figure:name !== 'king_scabbard', waist, arms})
     await page.screenshot({path:resolve(folder, name+'-browser.png')})
     await page.close()
     report[name] = {actual, errors, validator:check.issues, version:check.validatorVersion}
     console.log(name, actual, errors, check.issues)
     await writeFile(resolve(folder,'browser.json'),JSON.stringify(report,null,2))
     assert.equal(actual.triangles,Object.values(meshes).reduce((a,b)=>a+b,0))
-    if (waist) assert.equal(actual.visible,meshes[name+'.figure'])
+    if (waist || arms) assert.equal(actual.visible,meshes[name+'.figure'])
     assert.equal(actual.error,0)
     assert.equal(check.issues.numErrors,0)
     assert.deepEqual(errors,[])
