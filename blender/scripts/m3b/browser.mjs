@@ -48,8 +48,9 @@ try {
     const mantle = process.argv.includes('--mantles') ? name : null
     const saddle = process.argv.includes('--saddle')
     const shields = process.argv.includes('--shields')
+    const props = process.argv.includes('--props') ? name : null
     const throne = process.argv.includes('--thrones') ? name : null
-    const actual = await page.evaluate(async ({ figure, waist, arms, mantle, saddle, shields, throne, parts }) => {
+    const actual = await page.evaluate(async ({ figure, waist, arms, mantle, saddle, shields, throne, props, parts }) => {
       const T = await import('three')
       const {GLTFLoader} = await import('/examples/jsm/loaders/GLTFLoader.js')
       const loader = new GLTFLoader()
@@ -83,6 +84,14 @@ try {
         camera.updateProjectionMatrix()
         light.position.set(2,5,4)
         scene.overrideMaterial = new T.MeshStandardMaterial({color:0xede0c4, roughness:.88, side:T.DoubleSide})
+      }
+      if (props) {
+        const book = props === 'bishop_book'
+        camera.zoom = size/(book ? .017 : .011)
+        camera.position.set(.085,.034,.104)
+        camera.lookAt(0,book ? .008 : 0,.003)
+        camera.updateProjectionMatrix()
+        light.position.set(-2,4,3)
       }
       if (throne) {
         const height = throne === 'king_throne' ? .08349 : .0636
@@ -145,7 +154,7 @@ try {
         visible = renderer.info.render.triangles
       }
       return {triangles, visible, ...(mantle && {morphs}), error:renderer.getContext().getError()}
-    }, {figure:name !== 'king_scabbard', waist, arms, mantle, saddle, shields, throne, parts})
+    }, {figure:name !== 'king_scabbard', waist, arms, mantle, saddle, shields, throne, props, parts})
     await page.screenshot({path:resolve(folder, name+'-browser.png')})
     await page.close()
     report[name] = {actual, errors, validator:check.issues, version:check.validatorVersion}

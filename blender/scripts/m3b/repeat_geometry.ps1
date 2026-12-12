@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$Repo,
     [Parameter(Mandatory=$true)][ValidatePattern('^m3b-[a-zA-Z0-9_-]+$')][string]$RunName,
-    [Parameter(Mandatory=$true)][ValidateSet('hem','saddle','drape','belly','shields','fuller','thrones')][string]$Task,
+    [Parameter(Mandatory=$true)][ValidateSet('hem','saddle','drape','belly','shields','fuller','thrones','props')][string]$Task,
     [string]$Blender='C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
 )
 $env:PYTHONUTF8='1'
@@ -19,6 +19,10 @@ if($Task -eq 'hem'){
     $Steps='hem','fairing','dress','validate','contact','clearances','hem_review'
     $Group='mantles'
     $Audit='check_fit'
+}elseif($Task -eq 'props'){
+    $Steps='dimensions','bishop','clearances','study','review'
+    $Group='props'
+    $Audit='audit'
 }elseif($Task -eq 'thrones'){
     $Steps='capture_seats','surface_check','fit_seats','study','contacts','tangent','review'
     $Group='thrones'
