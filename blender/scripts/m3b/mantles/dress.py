@@ -17,6 +17,8 @@ def inspect_views(out,n,cape):
     center=[0,1,offset]
     def show(label,look,loc=whole,size=H*1.115,neutral=True,clip=False):
         shot(out,n+'-'+label,loc,look,size,clip=clip,neutral=neutral)
+    show('top',(0,0,1),center,55)
+    show('board',(.45,-.79,1),center,58)
     show('front',(0,-1,0))
     show('rear',(0,1,0))
     show('angle',(.62,-1,.13))

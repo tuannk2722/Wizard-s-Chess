@@ -17,13 +17,22 @@ function Invoke-MantleStep([string]$Step,[string]$Program,[string[]]$Arguments) 
 
 Invoke-MantleStep 'before' python $Hash
 Invoke-MantleStep 'inputs' python @("$PSScriptRoot/check_fit.py",$Output,'--inputs')
-foreach ($Step in 'capture','pattern','fairing','dress','validate','clearances') {
+foreach ($Step in 'reference','capture','pattern','seat','fairing','dress','validate','contact','clearances') {
     $Script = "$PSScriptRoot/$Step.py"
     if ($Step -in 'pattern') {
         Invoke-MantleStep $Step python @($Script,$Output)
     } else {
         Invoke-MantleStep $Step $Blender @('--background','--factory-startup','--disable-autoexec',
             '--python-exit-code','1','--python',$Script,'--',"$Repo/validation/latest/m3a",$Output)
+    }
+    if ($Step -eq 'seat') {
+        Invoke-MantleStep 'drape' python @($Script,'--shape',$Output)
+        Invoke-MantleStep 'rear' $Blender @('--background','--factory-startup','--disable-autoexec',
+            '--python-exit-code','1','--python',$Script,'--','--rear',$Output)
+        Invoke-MantleStep 'back' python @($Script,'--shape','--back',$Output)
+        Invoke-MantleStep 'pads' $Blender @('--background','--factory-startup','--disable-autoexec',
+            '--python-exit-code','1','--python',"$PSScriptRoot/pads.py",'--',$Output)
+        Invoke-MantleStep 'margin' python @($Script,'--shape','--back','--pads',$Output)
     }
 }
 Invoke-MantleStep 'chrome' node @("$PSScriptRoot/../browser.mjs",$Repo,$Output,'--mantles')

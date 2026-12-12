@@ -29,7 +29,7 @@ def apply(out,n):
     raw=dict(np.load(out/(n+'-rest.npz')))
     _,keep,indices=np.unique(raw['v'],axis=0,return_index=True,return_inverse=True)
     f=indices.ravel()[raw['f']].astype(np.int32)
-    fit=dict(np.load(out/(n+'-fit.npz')))
+    fit=dict(np.load(out/(n+'-seat.npz')))
     v=fit['v'][keep]
     opened=fit['open'][keep] if 'open' in fit else None
     keys=[0] if opened is None else [0,.25,.50,.75,1]

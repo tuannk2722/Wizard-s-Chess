@@ -1,4 +1,4 @@
-"""Illustrated comparison of R4 controls, R5 rest, and the opened cope."""
+"""Illustrated comparison of R4 controls, R5b rest, and the opened cope."""
 from pathlib import Path
 import sys
 import numpy as np
@@ -21,7 +21,7 @@ def place(out,im,name,key,x,y,size,label,color=FG):
 
 def plate(out):
     im=Image.new('RGB',(1640,1440),BG)
-    text(im,29,18,'M3B    /    R5       •       Áo choàng Vua và áo lễ Tượng',39,FG,True)
+    text(im,29,18,'M3B    /    R5b       •       Áo choàng Vua và áo lễ Tượng',39,FG,True)
     text(im,29,84,'Hai nhân vật giữ nguyên tư thế R4. Có thể vén từng vạt áo Tượng bằng Shape Keys trong Blender.',23,GRAY)
     panels=[(K,'front','Vua   /   Chính diện'),(K,'angle','Vua   /   Nhìn chếch'),(K,'rear','Vua   /   Sau lưng'),
             (K,'collar','Vua   /   Cổ và khóa áo'),(B,'front','Tượng   /   Tư thế nghỉ'),
@@ -31,9 +31,15 @@ def plate(out):
     for j,(n,key,label) in enumerate(panels):
         place(out,im,n,key,28+j%4*400,147+j//4*430,382,label,AQUA if j>=8 else FG)
     im.save(out/'review.png')
+    top=Image.new('RGB',(1680,950),BG)
+    text(top,24,18,'M3B   /   R5b      •      Độ ôm cổ và đường dốc vai',36,FG,True)
+    for i,n in enumerate([K,B]):
+        for j,(k,caption) in enumerate([('collar','Cổ trước'),('board','Góc bàn cờ'),('top','Từ trên xuống'),('cut','Cắt qua vai')]):
+            place(out,top,n,k,20+j*413,85+i*430,388,('Vua' if not i else 'Tượng')+'   /   '+caption)
+    top.save(out/'shoulders.png')
     for n,title in ((K,'Vua'),(B,'Tượng')):
         im=Image.new('RGB',(1570,1230),BG)
-        text(im,24,18,'M3B   /   R5     •     '+title+'     /     Cổ áo, vai và lòng áo',35,FG,True)
+        text(im,24,18,'M3B   /   R5b     •     '+title+'     /     Cổ áo, vai và lòng áo',35,FG,True)
         text(im,24,80,'Ảnh màu ngà dùng cùng vật liệu xem thử. Ảnh cắt qua thân sử dụng vật liệu theo đối tượng.',22,GRAY)
         for j,(key,label) in enumerate([('cloth','Áo riêng'),('inside','Mặt trong'),('lining','Từ dưới gấu lên'),
                                        ('side','Nhìn bên'),('cut','Lát dọc qua vai'),('bottom','Từ dưới lên khi mặc')]):
@@ -61,11 +67,11 @@ def sections(out):
     text(im,443,77,'Ống tay',24,GOLD,True)
     text(im,650,77,'Mặt trước nằm ở phía dưới. Cùng tỷ lệ trong tất cả ô.',22,GRAY)
     for i,(n,body,key,title,hh) in enumerate([
-            (K,'king_body','baseline','Vua    /    Trước chỉnh',[93,82,74,60]),
-            (K,'king_body','v','Vua    /    R5',[93,82,74,60]),
-            (B,'bishop_body','baseline','Tượng    /    Trước chỉnh',[70,61,46,32]),
-            (B,'bishop_body','v','Tượng    /    R5 khi nghỉ',[70,61,46,32]),
-            (B,'bishop_body','open','Tượng    /    Vén cả hai vạt',[70,61,46,32])]):
+            (K,'king_body','baseline','Vua    /    Trước chỉnh',[90,87,83,60]),
+            (K,'king_body','v','Vua    /    R5b',[90,87,83,60]),
+            (B,'bishop_body','baseline','Tượng    /    Trước chỉnh',[67,64,61,32]),
+            (B,'bishop_body','v','Tượng    /    R5b khi nghỉ',[67,64,61,32]),
+            (B,'bishop_body','open','Tượng    /    Vén cả hai vạt',[67,64,61,32])]):
         y=142+265*i
         text(im,25,y,title,21,FG,True)
         def geometry():
@@ -87,7 +93,32 @@ def sections(out):
     im.save(out/'sections.png')
 
 
+def compare(out):
+    old=out.parent/'m3b-r5'
+    im=Image.new('RGB',(1640,1190),BG)
+    text(im,24,18,'R5    /    R5b      •      Tựa vai và độ cao cổ áo',35,FG,True)
+    text(im,24,76,'Mặt cắt dọc tại Y = 1,5 mm. Đường xanh lam là thân R4. Đường xanh ngọc là áo ngoài.',23,GRAY)
+    for i,(n,b,h,title) in enumerate([(B,'bishop_body',66,'Tượng'),(K,'king_body',90,'Vua')]):
+        for j,(folder,version) in enumerate([(old,'R5'),(out,'R5b')]):
+            x=20+810*j
+            y=130+530*i
+            text(im,x,y,title+'    /    '+version,24,AQUA if j else FG,True)
+            for k,key in enumerate(['front','collar']):
+                img=Image.open(folder/'views'/(n+'-'+key+'.png')).resize((360,360),Image.Resampling.LANCZOS)
+                im.paste(img,(x+365*k,y+36))
+            chart=Image.new('RGB',(1450,248),'#1b3041')
+            for file,vs,col in [(b+'.figure.npz',np.load(out/(b+'.figure.npz'))['v'],BLUE),
+                                (n+'-rest.npz',np.load(folder/(n+'-clean.npz'))['v'],AQUA)]:
+                seg=next(section(vs[:,[0,2,1]],np.load(out/file)['f'],[1.5]))
+                pen=ImageDraw.Draw(chart)
+                for line in ((seg-[0,h])*[24,-24]+[725,85]).reshape(-1,4):
+                    pen.line(tuple(line),fill=col,width=5)
+            im.paste(chart.resize((725,124),Image.Resampling.LANCZOS),(x,y+400))
+    im.save(out/'compare.png')
+
+
 if __name__=='__main__':
     out=Path(sys.argv[1])
+    compare(out)
     plate(out)
     sections(out)

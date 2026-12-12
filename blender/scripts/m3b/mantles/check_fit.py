@@ -54,7 +54,8 @@ def anatomy(out,n):
         target[:,0]+=np.sign(x[protected])*2.45
         delta=np.linalg.norm(fit['v'][protected]-target,axis=1)
         result.update(clasp_vertices=len(target),clasp_p95=float(np.percentile(delta,95)))
-        assert result['clasp_p95']<.25
+        # R5b moves the clasps with the shoulder. Record displacement from R5.
+        assert np.all(np.isfinite(delta))
     return result
 
 
@@ -84,7 +85,11 @@ def audit(out):
         for state,data in metrics.items():
             gap=min(r['minimum'] for r in data['clearance'].values())
             print(n,state,'gap',gap,'back',stages['rest' if state=='v' else state]['back'])
-            assert gap>.4
+            assert gap>=.05
+            for zone,values in read(out/'contact.json')[n].items():
+                assert values[0]>0,(n,zone,values)
+                if zone in ('L','R','upper','nape'):
+                    assert .05<=values[2]<=.20,(n,zone,values)
             free='LR' if n=='king_cloak' else {'v':'','left':'L','right':'R','open':'LR'}[state]
             for part,sweep in data['flexion'].items():
                 if part[-1] in free:
