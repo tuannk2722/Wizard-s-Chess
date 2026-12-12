@@ -108,12 +108,12 @@ def verify(out):
         assert glb["validator"]["numErrors"]==glb["validator"]["numWarnings"]==0
         assert not glb["errors"] and not glb["actual"]["error"]
         print(name,"R2/R3/gap",row["r2"]["rise"],row["r3"]["rise"],row["min_gap"])
-    for doc in out.glob("*.md"):
-        for link in re.findall(r'\]\(([^)]+)\)',doc.read_text(encoding="utf-8-sig")):
-            assert (out/link).exists(),link
     sums={p.relative_to(out).as_posix():sha(p) for p in sorted(out.rglob("*"))
           if p.is_file() and p.name not in ("audit.log","SHA256SUMS.txt")}
     (out/"SHA256SUMS.txt").write_text("".join(f"{v}  {k}\n" for k,v in sums.items()))
+    for doc in out.glob("*.md"):
+        for link in re.findall(r'\]\(([^)]+)\)',doc.read_text(encoding="utf-8-sig")):
+            assert (out/link).exists(),link
     print("PASS",len(prior),"R2 files,",len(sums),"output hashes")
 
 
