@@ -5,7 +5,7 @@ import bpy,bmesh
 import numpy as np
 from mathutils import Vector
 sys.path.insert(0,str(Path(__file__).parent))
-from fit import assets
+from fit import assets,CENTRE,RAISE
 from capture import inspect_mesh,write_json,open_blend,mesh_data
 from scene import material,save,shot
 out=Path(sys.argv[-1])
@@ -14,7 +14,9 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 scene.unit_settings.system='METRIC'
 scene.unit_settings.length_unit='MILLIMETERS'
-scene.name='R6 | Saddle study'
+drape='--drape' in sys.argv
+stage='R6b' if drape else 'R6'
+scene.name=stage+' | Saddle study'
 scene.display.shading.color_type='MATERIAL'
 palette={'horse':(.56,.46,.33),'seat':(.31,.105,.049),'frame':(.79,.46,.12),'strap':(.16,.06,.029)}
 name='knight_horse'
@@ -43,7 +45,20 @@ for key,(v,f) in assets(out):
         count=int(np.load(out/(key+'-closed.npz'))['cap'])
         attr=mesh.attributes.new('R6_new_surface','BOOLEAN','FACE')
         attr.data.foreach_set('value',np.arange(len(f))>=len(f)-count)
-    obj['stage']='R6 / sample'
+    obj['stage']=stage+' / sample'
+if drape:
+    tack=bpy.data.collections.new('R6b | Saddle and cloth')
+    scene.collection.children.link(tack)
+    for key,obj in parts.items():
+        if key=='horse':
+            continue
+        tack.objects.link(obj)
+        scene.collection.objects.unlink(obj)
+        if key!='seat':
+            obj.parent=parts['seat']
+    parts['seat']['includes']='Saddle, left and right saddlecloth'
+    parts['seat'].select_set(True)
+    bpy.context.view_layer.objects.active=parts['seat']
 for area in bpy.context.screen.areas:
     if area.type=='VIEW_3D':
         view=area.spaces.active
@@ -59,6 +74,8 @@ bpy.context.view_layer.update()
 save(out,name)
 objs=open_blend(out/(name+'.blend'))
 assert len(objs)==6
+if drape:
+    assert all(obj.parent==bpy.data.objects['seat'] for obj in objs if obj.name!='horse' and obj.name!='seat')
 stats={obj.name:inspect_mesh(obj.data) for obj in objs}
 write_json(out/'topology.json',stats)
 for key,m in stats.items():
@@ -73,16 +90,20 @@ def view(label,direction,center=(0,-4,27),span=64,only=None,neutral=False):
     for obj in objs:
         obj.hide_render=only is not None and obj.name not in only
     shot(out,label,center,direction,span,neutral=neutral)
+if drape:
+    view('body',(1,0,0),only=['horse'])
+    view('body3',(1,-.42,.19),span=71,only=['horse'])
+    view('cloth',(1,.24,.15),(0,1,30),43,['seat'])
 view('profile',(1,0,0))
 view('angle',(1,-.58,.45),span=73)
 view('back',(-1,.45,.47),span=71)
 view('top',(0,0,1))
 view('bottom',(0,0,-1))
 view('neutral',(1,-.25,.18),span=68,neutral=True)
-view('entry',(.18,1,.1),(19.35,-3.51,16.3),20,['frameL','strapL'])
-view('seat',(1,-.5,.76),(0,3,40),31,['seat'])
-view('lining',(-.28,.2,-1),(0,3,39),29,['seat'])
-view('bare',(1,-.5,.9),(0,3,36),40,['horse'])
+view('entry',(.18,1,.1),(CENTRE,-3.51,16.3+RAISE),20,['frameL','strapL'])
+view('seat',(1,-.5,.76),(0,1,30) if drape else (0,3,40),46 if drape else 31,['seat'])
+view('lining',(-.28,.2,-1),(0,1,30) if drape else (0,3,39),46 if drape else 29,['seat'])
+view('bare',(1,-.5,.9),(0,1,29) if drape else (0,3,36),60 if drape else 40,['horse'])
 for obj in objs:obj.hide_render=False
 bpy.ops.export_scene.gltf(filepath=str(out/(name+'.glb')),export_format='GLB',use_visible=True,
     export_cameras=False,export_animations=False,export_image_format='NONE',export_texcoords=False)

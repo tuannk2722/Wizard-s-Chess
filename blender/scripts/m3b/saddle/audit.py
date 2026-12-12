@@ -15,7 +15,16 @@ def check(out):
     boots=read(out/'boots.json')
     parts=read(out/'topology.json')
     assert len(parts)==6 and fits['away_from_rim']==0
-    assert all(.09<g<.11 for g in fits['bedding'])
+    drape=(out/'dimensions.json').exists()
+    if drape:
+        assert fits["rim_pairs"]==0
+        assert .05<fits['bedding'][0]<=fits['bedding'][1]<.2
+        assert fits['bedding'][2]<.4
+        previous(out.parent/'m3b-r6',{'horse.npz','horse-closed.npz','seat-closed.npz','views/profile.png','views/angle.png'})
+        assert sha(out/'horse.npz')==sha(out.parent/'m3b-r6/horse.npz') or np.array_equal(
+            np.load(out/'horse.npz')['v'],np.load(out.parent/'m3b-r6/horse.npz')['v'])
+    else:
+        assert all(.09<g<.11 for g in fits['bedding'])
     for key,m in parts.items():
         assert fits[key]['self']==m['invalid']==m['winding']==m['boundary']==0
     for side in ('L','R'):
@@ -35,15 +44,22 @@ def check(out):
     for name in ('horse','seat'):
         d=np.load(out/(name+'-closed.npz'))
         v=d['v']
-        if name=='horse':
+        if name=='horse' and not drape:
             v=recess(v)
         i=d['source']
         mask=i<len(raw)
         selected=i[mask]
         seen[selected]=True
-        assert np.array_equal(raw[selected][protected[selected]],v[mask][protected[selected]])
+        if drape:
+            from blanket import chart
+            assert np.allclose(chart(raw[selected].astype(float)),chart(v[mask]),atol=.00001)
+            if name=='seat':
+                for side in (1,-1):
+                    assert np.count_nonzero((v[:,0]*side>9)&(v[:,2]<17))>1000
+        else:
+            assert np.array_equal(raw[selected][protected[selected]],v[mask][protected[selected]])
     assert seen.all()
-    print('protected vertices',protected.sum(),'of',len(raw))
+    print('source vertices accounted for',seen.sum(),'of',len(raw))
     glb=read(out/'browser.json')['knight_horse']
     assert not glb['errors'] and glb['actual']['error']==0
     assert glb['actual']['triangles']==sum(mesh['faces'] for mesh in parts.values())

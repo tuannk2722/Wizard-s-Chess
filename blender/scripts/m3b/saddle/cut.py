@@ -7,7 +7,7 @@ def bed(x,y):
     return (37.26 + .019*(y-3)**2 - .044*x*x + .105*np.maximum(y-8,0)**2
             + .218*np.maximum(-y-.3,0)**2 + .88*np.maximum(abs(x)-8.45,0)**2)
 
-def split(v,f):
+def split(v,f,bed=bed):
     d=v[:,2]-bed(*v[:,:2].T)
     flag=d[f]>0
     cross=f[flag.any(1)&~flag.all(1)]

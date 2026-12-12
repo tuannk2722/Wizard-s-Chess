@@ -17,6 +17,10 @@ def assets(out):
         yield 'frame'+side,stirrup(sign)
         yield 'strap'+side,strap(sign)
 
+CENTRE,RAISE=19.35,0.
+if '--drape' in sys.argv:
+    from proportions import assets,CENTRE,RAISE
+
 def test(out):
     meshes=dict(assets(out))
     trees={}
@@ -36,6 +40,17 @@ def test(out):
     pairs=trees['horse'].overlap(trees['seat'])
     off=sum(not (face_masks[0][i] and face_masks[1][j]) for i,j in pairs)
     report['away_from_rim']=off
+    report['rim_pairs']=len(pairs)-off
+    if '--drape' in sys.argv:
+        # Identify contact along coincident rim vertices, separately from crossings.
+        def coords(name):
+            v,f=meshes[name]
+            return ((v*.001).astype('f')*1000)[f]
+        horse,seat=coords('horse'),coords('seat')
+        unshared=[(i,j) for i,j in pairs if not (horse[i,:,None]==seat[j,None,:]).all(2).any()]
+        report['no_shared_position']=len(unshared)
+        print('no shared position',len(unshared),unshared[:3],flush=True)
+        del horse,seat
     print('seam pairs and off rim',len(pairs),off,flush=True)
     for side,sign in [('L',1),('R',-1)]:
         frame,leather='frame'+side,'strap'+side
@@ -49,7 +64,7 @@ def test(out):
         passed=0
         for x in np.linspace(-4.425,4.425,45):
             for z in np.linspace(12.86,18.41,30):
-                p=(sign*(19.35+x),4.5,z)
+                p=(sign*(CENTRE+x),4.5,z+RAISE)
                 passed+=int(all(obj.ray_cast(p,(0,-1,0),16)[0] is None for obj in trees.values()))
         report[frame]['toe']=passed
         print('passed',passed,flush=True)
@@ -59,7 +74,7 @@ def test(out):
     for x in np.linspace(-5,5,17):
         for y in np.linspace(0,7,17):
             z=back.ray_cast((x,y,60),(0,0,-1))[0].z
-            under=seat.ray_cast((x,y,22),(0,0,1))[0].z
+            under=seat.ray_cast((x,y,29),(0,0,1))[0].z
             gaps.append(under-z)
     report['bedding']=list(map(float,np.percentile(gaps,[0,50,100])))
     print(report['bedding'])

@@ -10,7 +10,15 @@ d=np.load(out/'cut.npz')
 v=d['v']
 ring=d['ring']
 edge=v[ring,:2]
-grid=np.mgrid[-10:10:.265,-6:12:.265].reshape(2,-1).T
+if '--drape' in sys.argv:
+    import blanket
+    table=np.load(out/'chart.npz')
+    blanket.angles=table['angles']
+    blanket.radii=table['radii']
+    bed=blanket.bed
+    grid=np.mgrid[-26:26:.185,-16:17:.185].reshape(2,-1).T
+else:
+    grid=np.mgrid[-10:10:.265,-6:12:.265].reshape(2,-1).T
 xy=np.vstack([edge,grid])
 points,_,triangles,mapping,_,_=geometry.delaunay_2d_cdt(
     [Vector(q) for q in xy],[],[list(range(len(edge)))],1,1.e-7,True)
@@ -28,6 +36,8 @@ gap=.05*np.minimum(1,gap/1.2)
 indices=np.r_[ring,len(v)+np.arange(len(grid))]
 for name,sign in [('horse',1),('seat',-1)]:
     xyz=np.vstack([v,np.c_[grid,bed(*grid.T)-sign*gap]])
+    if '--drape' in sys.argv:
+        xyz=blanket.wrap(xyz)
     faces=np.vstack([d[name],indices[f[:,::sign]]])
     keep,inv=np.unique(faces.ravel(),return_inverse=True)
     ff=inv.reshape(-1,3)
