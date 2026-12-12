@@ -32,7 +32,7 @@ try {
       return route.fulfill({contentType:'text/javascript', path:resolve(three, file)})
     })
     await page.goto('http://localhost/')
-    const actual = await page.evaluate(async queen => {
+    const actual = await page.evaluate(async figure => {
       const T = await import('three')
       const {GLTFLoader} = await import('/examples/jsm/loaders/GLTFLoader.js')
       const {scene} = await new GLTFLoader().loadAsync('/sample.glb')
@@ -40,7 +40,7 @@ try {
       renderer.setSize(760, 760)
       renderer.setClearColor(0x192633)
       document.body.append(renderer.domElement)
-      const size = queen ? .023 : .006
+      const size = figure ? .023 : .006
       const camera = new T.OrthographicCamera(-size,size,size,-size,.00001,2)
       camera.position.set(.012,-.09,.055)
       camera.lookAt(0,0,0)
@@ -49,7 +49,7 @@ try {
       scene.add(light, new T.HemisphereLight(0xfff8eb,0xe2f1ff,1.7))
       renderer.render(scene,camera)
       return {triangles:renderer.info.render.triangles, error:renderer.getContext().getError()}
-    }, name === 'queen_body')
+    }, name !== 'king_scabbard')
     await page.screenshot({path:resolve(folder, name+'-browser.png')})
     await page.close()
     report[name] = {actual, errors, validator:check.issues, version:check.validatorVersion}
