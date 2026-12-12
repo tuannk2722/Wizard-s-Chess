@@ -17,6 +17,9 @@ try {
   for (const [name, meshes] of Object.entries(counts)) {
     const glb = await readFile(resolve(folder, name+'.glb'))
     const check = await validateBytes(glb, {maxIssues: 10})
+    // Keep CDP responses small even for dense meshes with multiple morph targets.
+    const partSize = 8 * 1024 * 1024
+    const parts = Math.ceil(glb.length / partSize)
     const page = await browser.newPage({viewport: {width: 760, height: 760}})
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
@@ -28,6 +31,10 @@ try {
       if (!file) return route.fulfill({contentType:'text/html', body:
         '<body style="margin:0"><script type="importmap">{"imports":{"three":"/build/three.module.js"}}</script></body>'})
       if (file === 'sample.glb') return route.fulfill({contentType:'model/gltf-binary', body:glb})
+      if (/^part-\d+$/.test(file)) {
+        const offset = Number(file.slice(5)) * partSize
+        return route.fulfill({contentType:'application/octet-stream', body:glb.subarray(offset,offset+partSize)})
+      }
       if (!files.includes(file)) return route.abort()
       return route.fulfill({contentType:'text/javascript', path:resolve(three, file)})
     })
@@ -38,10 +45,17 @@ try {
     const arms = process.argv.includes('--arms')
       ? JSON.parse(await readFile(resolve(folder, name+'-joints.json')))
       : null
-    const actual = await page.evaluate(async ({ figure, waist, arms }) => {
+    const mantle = process.argv.includes('--mantles') ? name : null
+    const actual = await page.evaluate(async ({ figure, waist, arms, mantle, parts }) => {
       const T = await import('three')
       const {GLTFLoader} = await import('/examples/jsm/loaders/GLTFLoader.js')
-      const {scene} = await new GLTFLoader().loadAsync('/sample.glb')
+      const loader = new GLTFLoader()
+      async function loadParts() {
+        const buffers = []
+        for (let i=0; i<parts; i++) buffers.push(await (await fetch('/part-'+i)).arrayBuffer())
+        return loader.parseAsync(await new Blob(buffers).arrayBuffer(), '')
+      }
+      const {scene} = await (mantle ? loadParts() : loader.loadAsync('/sample.glb'))
       const renderer = new T.WebGLRenderer({antialias:true, preserveDrawingBuffer:true})
       renderer.setSize(760, 760)
       renderer.setClearColor(0x192633)
@@ -54,6 +68,19 @@ try {
       light.position.set(-1,-2,1)
       scene.add(light, new T.HemisphereLight(0xfff8eb,0xe2f1ff,1.7))
       if (arms) scene.traverse(obj => { if (obj.isMesh) obj.frustumCulled = false })
+      const panels = []
+      if (mantle) {
+        scene.traverse(obj => {
+          if (obj.morphTargetDictionary) panels.push(obj)
+        })
+        const y = mantle === 'king_cloak' ? .0555 : .0485
+        camera.zoom = size / (1.13*y)
+        camera.position.set(.015,y,.13)
+        camera.lookAt(0,y,0)
+        camera.updateProjectionMatrix()
+        light.position.set(2,5,4)
+        scene.overrideMaterial = new T.MeshStandardMaterial({color:0xede0c4, roughness:.88, side:T.DoubleSide})
+      }
       renderer.render(scene,camera)
       const triangles = renderer.info.render.triangles
       let visible = triangles
@@ -86,14 +113,24 @@ try {
         renderer.render(scene,camera)
         visible = renderer.info.render.triangles
       }
-      return {triangles, visible, error:renderer.getContext().getError()}
-    }, {figure:name !== 'king_scabbard', waist, arms})
+      const morphs = panels.flatMap(obj => Object.keys(obj.morphTargetDictionary))
+      if (panels.length) {
+        for (const obj of panels) obj.morphTargetInfluences.fill(1)
+        renderer.render(scene,camera)
+        visible = renderer.info.render.triangles
+      }
+      return {triangles, visible, ...(mantle && {morphs}), error:renderer.getContext().getError()}
+    }, {figure:name !== 'king_scabbard', waist, arms, mantle, parts})
     await page.screenshot({path:resolve(folder, name+'-browser.png')})
     await page.close()
     report[name] = {actual, errors, validator:check.issues, version:check.validatorVersion}
     console.log(name, actual, errors, check.issues)
     await writeFile(resolve(folder,'browser.json'),JSON.stringify(report,null,2))
     assert.equal(actual.triangles,Object.values(meshes).reduce((a,b)=>a+b,0))
+    if (mantle) {
+      assert.equal(actual.visible,actual.triangles)
+      assert.deepEqual(actual.morphs, name === 'bishop_cope' ? ['Lift.L','Lift.R'] : [])
+    }
     if (waist || arms) assert.equal(actual.visible,meshes[name+'.figure'])
     assert.equal(actual.error,0)
     assert.equal(check.issues.numErrors,0)
