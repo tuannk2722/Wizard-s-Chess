@@ -94,6 +94,12 @@ try {
         camera.updateProjectionMatrix()
         light.position.set(-2,4,3)
       }
+      if (pose === 'preview') {
+        camera.zoom = size/.208
+        camera.position.set(0,.092,.42)
+        camera.lookAt(0,.048,0)
+        camera.updateProjectionMatrix()
+      }
       if (props) {
         const book = props === 'bishop_book'
         camera.zoom = size/(book ? .017 : .011)
