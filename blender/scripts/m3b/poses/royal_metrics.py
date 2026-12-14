@@ -49,4 +49,20 @@ def measure(n,d,ref):
             b=b[keep]
         sample=b[(abs(b[:,0])<8)&(b[:,1]<(-15 if k else -10))&(b[:,2]<z+19)]
         report[key+'_lap_z']=float(sample[:,2].max())
+    seat,tri=d[n+'_throne']
+    height=28.5 if k else 20.75
+    apron=(seat[:,1]<-10)&(seat[:,2]<height+1)
+    tree=bvh(seat,tri[apron[tri].any(1)])
+    # Save the nearest material to the front of the base in each 3 mm band.
+    bands=[]
+    for low in np.arange(0,height,3):
+        high=min(low+3,height)
+        dist={}
+        for key in ['fabric','figure']+(['king_cloak'] if k else []):
+            points=d[key][0]
+            a=points[(points[:,2]>=low)&(points[:,2]<high)&(points[:,1]<-10)]
+            if len(a):
+                dist[key]=round(min(tree.find_nearest(x)[3] for x in a),5)
+        bands.append(dict(z=[float(low),float(high)],nearest=min(dist.values()),parts=dist))
+    report['front_bands']=bands
     return report

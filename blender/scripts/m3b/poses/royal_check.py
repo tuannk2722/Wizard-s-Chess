@@ -49,8 +49,8 @@ for obj in list(bpy.context.scene.objects):
     if obj.name not in ('king_scabbard','king_sword'):bpy.data.objects.remove(obj,do_unlink=True)
 center=(-16.265,-25.15,73.95-REST)
 configure('Regalia',center,56)
-bpy.context.scene.name='R11b | Royal pair'
-bpy.context.scene['stage']='R11b'
+bpy.context.scene.name='R11c | Royal pair'
+bpy.context.scene['stage']='R11c'
 save(out,'king_sheathed')
 bpy.data.objects['king_sword'].hide_render=True
 shot(out,'case-top',(-16.265,-25.46,61.86-REST),(0,-.4,-1),10)

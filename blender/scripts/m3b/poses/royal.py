@@ -30,6 +30,9 @@ def seat(n):
         data=mesh_data(obj)
         v=data['v'].astype(float)
         b=pose(key,v,k,ref)
+        if k:
+            from sitting_arms import arms
+            b=arms(base/'m3b-r4',key,b,ref)
         put(obj,b)
         parts[key]=(b,data['f'])
     if k and '--draft' not in args:
@@ -55,12 +58,14 @@ def seat(n):
     center=(0,-5,48 if k else 40)
     span=109 if k else 94
     configure(n,center,span)
-    bpy.context.scene['stage']='M3B R11b'
+    bpy.context.scene['stage']='M3B R11c'
     bpy.context.scene.name='Royal | '+n
-    for label,d in [('front',(0,-1,.07)),('angle',(.69,-1,.37)),('side',(1,0,.03))]:
+    for label,d in [('front',(0,-1,.07)),('angle',(.69,-1,.37)),('side',(1,0,0))]:
         shot(out,n+'-'+label,center,d,(121 if k else 108) if label=='angle' else span)
     if '--save' in args:
         for ob in bpy.context.scene.objects:ob.hide_render=ob.name!=chair
+        shot(out,n+'-profile',(0,-2,31 if k else 27),(1,0,0),72 if k else 61)
+        shot(out,n+'-relief',(0,-2,31 if k else 27),(0,1,0),72 if k else 61)
         shot(out,n+'-bottom',(0,0,0),(.11,-.13,-1),56)
         for ob in bpy.context.scene.objects:ob.hide_render=False
         shot(out,n+'-top',center,(0,-.01,1),66)

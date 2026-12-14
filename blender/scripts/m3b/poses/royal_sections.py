@@ -7,7 +7,7 @@ sys.path.insert(0,str(Path(__file__).parent.parent/'mantles'))
 from plates import text,BG,AQUA,FG,GOLD,GRAY
 o=Path(sys.argv[1]);r=o.parent
 im=Image.new('RGB',(1600,1170),BG)
-text(im,22,12,'R11b     /     Lát dọc qua ghế và hai chân',35,FG,True)
+text(im,22,12,'R11c     /     Lát dọc qua ghế và hai chân',35,FG,True)
 for i,(label,col) in enumerate(zip(['Ngai','Cơ thể','Vạt trong','Áo choàng'],[GOLD,FG,AQUA,'#ff7890'])):
     text(im,28+i*230,73,label,24,col,True)
 for i,n in enumerate(['king','queen']):

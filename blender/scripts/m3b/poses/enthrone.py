@@ -21,20 +21,37 @@ def chair(v,k):
     if k:
         z=z+ease((z-22)/4)*ease((34-z)/5)*(.97+.04*yy)
         yy-=.36*ease((y-12)/5)*ease((64-z)/6)
-    # Lift the hidden underside into a recessed shell. Stay inside the
-    # carved apron and leave a continuous rim on the board. The height
-    # map is strictly increasing through the solid at every XY location.
-    rx=15.65 if k else 14.3
-    ry=10.55 if k else 9.95
-    centre=-.85 if k else 1.15
-    depth=24.1 if k else 17.45
-    radius=((xx/rx)**10+((yy-centre)/ry)**10)**.1
-    hollow=ease((1-radius)/.29)
-    bottom=2.35 if k else .25
-    top=27.9 if k else 20.35
-    inner=depth+.21*(z-bottom)
-    inner=np.where(z<=bottom,inner,depth+(z-bottom)*(top-depth)/(top-bottom))
-    z+=hollow*np.maximum(inner-z,0)
+    # Retain the solid R8 base. Close the small depressions under the plinth.
+    if k:
+        z-=.975*np.minimum(z,2.35)*ease((5-z)/2.6)*ease((18-abs(xx))/2)*ease((12-abs(yy))/2.6)
+        # Remove the side offset only on the outer back. Re-level the broad
+        # background, retaining the carved deviations from that background.
+        original=yy.copy()
+        offset=ease((abs(x)-11)/5)*ease((v[:,2]-39)/7)*3
+        target=original-offset
+        baseline=np.interp(z,[0,10,23,34,48,61,75,84],
+                              [11.25,11.04,10.94,11.56,12.07,12.74,13.36,13.48])
+        target+=13.28-baseline+.0036*np.minimum(xx**2,264)
+        yy+=np.clip((original-7.45)/3.28,0,1)*(target-original)
+        # The carved crest ends at the seated shoulder line.
+        z=np.interp(z,[0,40,54,83.4888],[0,40,49,62.1])
+    else:
+        z=np.interp(z,[0,32,50,63.601],[0,32,43.9,53.2])
+    # Advance the plinth, blending back into the armrests. The
+    # vertical profile accounts for the hem and the turn over the seat edge.
+    if k:
+        z+=2.08*ease((z-31)/9)*ease((51-z)/7)*ease((4-yy)/6)*ease((abs(xx)-10)/4)
+        row=[0,2,6,8.7,9.3,14,19,23,26,27,28,28.5,29]
+        edge=np.interp(z,row,[19.32,19.36,19.50,18.61,18.1,18.1,18.1,18.1,18.1,18.,17.52,16.6,14.1])
+        ref=np.interp(z,[0,2,10,16,22,26,28,29],[14.8,15.45,15.25,15,14.6,14,13.53,13.35])
+        w=ease((-yy-3)/8)*ease((36-z)/7)
+    else:
+        edge=np.interp(z,[0,4,9,16,20,21],[14.31,14.14,13.99,13.78,13.59,13.48])
+        edge+=ease((12.3-abs(xx))/3)*np.interp(z,[0,3,6,10,12,15,18,19,20],[.52,.61,.99,1.55,1.63,1.04,.77,.35,0])
+        ref=np.interp(z,[0,6,14,20],[12.44,12.35,12.21,12.15])
+        w=ease((-yy-2)/8)*ease((27-z)/6)
+    face=-edge+.24*(yy+ref)
+    yy+=w*(face-yy)
     return np.c_[xx,yy,z]
 
 def queen_arm(p,sleeve=False):
@@ -86,8 +103,8 @@ def cloak(p):
     thick=.039*(y-14)+fold
     yy=8.12+thick-(3.2+thick)*(1-np.cos(t))-np.clip(d-29,0,20.0)-(2.4-thick)*np.sin(u)
     zz=32.1+np.maximum(24-d,0)-(3.2+thick)*np.sin(t)-(2.4-thick)*(1-np.cos(u))-np.maximum(d-53,0)
-    xx=x*(.488+.195*ease((26-z)/7))
-    yy-=ease((19-z)/10)*ease((side-23)/5)*6
+    xx=x*.488
+    yy-=(1.2-.31*ease((side-15)/6))*ease((d-44)/5)
     w=ease((75-z)/7)
     q=p+[0,-4,-19]
     q[:,2]-=np.maximum(side-20,0)*.22

@@ -1,4 +1,4 @@
-"""Compare the R11 and current cross sections under the same local sampling scheme."""
+"""Compare the R11b and current cross sections under the same local sampling scheme."""
 import json,sys
 from pathlib import Path
 import numpy as np
@@ -37,7 +37,7 @@ for n in ['king','queen']:
     src=out.parent/'m3b-r8'
     a=np.load(src/(n+'-saved.npy'))
     f=np.load(src/(n+'_throne.npz'))['f']
-    res[n]=dict(old=sample(a*([1.08,1,1] if k else [1.14,1.04,1]),f,k),
+    res[n]=dict(old=json.loads((out.parent/'m3b-r11b/walls.json').read_text())[n]['new'],
                 new=sample(chair(a,k),f,k))
 print(res)
 (out/'walls.json').write_text(json.dumps(res,indent=2))
