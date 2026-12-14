@@ -26,3 +26,17 @@ python "$s/board_plate.py" $b
 python -m compileall -q $s
 git diff --cached --check
 ~~~
+
+## Góc nhìn người chơi trong cùng R12-board
+
+Mở player.html ngoại tuyến, kéo vạch giữa, chọn Chỉ trái hoặc Chỉ phải để xem trọn bàn. player-sizes.jpg so cỡ ô lúc khai cuộc. player-angles.jpg so góc nâng sau 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3 Nf6 5.d3 d6 6.O-O O-O 7.Re1 a6 8.Bb3 Ba7. Góc nhìn từ phía Trắng. Bốn cách đặt gồm ô 60, 60 với Mã xoay chéo, 70 và 72 mm. Hai thế × bốn cách × bốn góc = 32 khung 1920 × 1080 trong player/. Vị trí camera theo mét trong player/cameras.json.
+
+Dùng trường nhìn dọc 34° như web-preview/src/lab.js nhưng thay vị trí đặc tả cảnh bắt quân bằng góc toàn bàn. Góc tính từ mặt phẳng bàn. Căn theo cùng hộp 8 × 8 × 1,65 ô ở từng góc, không đổi kích thước vật thể. Khi chuyển từ 60 sang 72 mm, tỷ lệ quân so với cạnh ô giảm 16,7%. Từ 70 sang 72 giảm 2,8%. Hình chiếu thực còn phụ thuộc độ sâu. Ở 44° hàng sau che một phần Tốt. 60° cân bằng nhận diện và khoảng trống. 72° tách hàng tốt hơn nhưng khó đọc chi tiết thân. 90° là phối cảnh thẳng xuống. Đề xuất thử 72 mm và 60°, có thể đổi sang 72° để chọn ô đông quân. Cần lưu ý hàng gần thấy lưng ngai, Tốt scan ít chi tiết và Tượng với Mã dễ lẫn hơn khi chỉ thấy đỉnh đầu. Chưa kiểm thử với người chơi.
+
+Ảnh Blender Workbench tĩnh, chưa tích hợp runtime, UI hay animation. Ở ô 72 mm góc 90°, camera cao 1,121 m để giữ lề. Nếu áp dụng vào lab cần điều chỉnh giới hạn orbit 1,1 m hoặc căn lại lề. Chrome 158.0.8127.108 mở trang, giải mã 32 ảnh, thử chọn, chia và đặt lại. Xem player-browser.png và logs/page.log. Chạy sau phần trên bằng các lệnh sau.
+
+~~~powershell
+& $bl -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$s/board_player.py" -- $b
+python "$s/board_player_page.py" $b
+node "$b/logs/check.cjs" "D:\Wizard's Chess" $b
+~~~

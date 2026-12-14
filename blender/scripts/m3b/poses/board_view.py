@@ -39,7 +39,7 @@ def tile(i,j,x,y,s):
     obj=bpy.context.object
     obj.dimensions=(s-.00032,s-.00032,.004)
     obj.color=(.29,.38,.41,1) if (i+j)%2 else (.085,.128,.15,1)
-def add(n,x,y,sg):
+def add(n,x,y,sg,diagonal=False):
     yaw=(math.copysign(math.pi/4,-x*sg) if x else math.pi/4) if diagonal and n=='knight' else 0
     for ob,offset in models[n]:
         obj=ob.copy()
@@ -47,21 +47,22 @@ def add(n,x,y,sg):
         obj.location=Vector((x,y,0))+Matrix.Rotation(yaw,3,'Z')@offset*sg
         obj.rotation_euler.z=yaw+(0 if sg==1 else math.pi)
         obj.color=(.95,.81,.57,1) if sg==-1 else (.35,.082,.045,1)
-for pitch,diagonal in [(60,False),(60,True),(72,False)]:
-    label=str(pitch)+('-45' if diagonal else '')
-    s=pitch*.001
-    clear()
-    for i in range(8):
-        for j in range(8):
-            x,y=(i-3.5)*s,(j-3.5)*s
-            tile(i,j,x,y,s)
-            if j in (0,1,6,7):
-                add('rook knight bishop queen king bishop knight rook'.split()[i] if j in (0,7) else 'pawn',x,y,1 if j>4 else -1)
-    shot('top-'+label,(0,0,1),s*8.32,0)
-    shot('angle-'+label,(.42,-1,1.15),s*10.96,.035)
-    clear()
-    for j in range(2):
-        y=(j-.5)*s
-        tile(0,j,0,y,s)
-        add('knight',0,y,1 if j else -1)
-    shot('pair-'+label,(1,0,.08),.16,.043)
+if __name__=='__main__':
+    for pitch,diagonal in [(60,False),(60,True),(72,False)]:
+        label=str(pitch)+('-45' if diagonal else '')
+        s=pitch*.001
+        clear()
+        for i in range(8):
+            for j in range(8):
+                x,y=(i-3.5)*s,(j-3.5)*s
+                tile(i,j,x,y,s)
+                if j in (0,1,6,7):
+                    add('rook knight bishop queen king bishop knight rook'.split()[i] if j in (0,7) else 'pawn',x,y,1 if j>4 else -1,diagonal)
+        shot('top-'+label,(0,0,1),s*8.32,0)
+        shot('angle-'+label,(.42,-1,1.15),s*10.96,.035)
+        clear()
+        for j in range(2):
+            y=(j-.5)*s
+            tile(0,j,0,y,s)
+            add('knight',0,y,1 if j else -1,diagonal)
+        shot('pair-'+label,(1,0,.08),.16,.043)
