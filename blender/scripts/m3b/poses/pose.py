@@ -1,4 +1,4 @@
-"""Pose studies in millimetres. Inputs are immutable, all deltas stay in the study."""
+"""Pose studies in millimetres. Place versioned sculpture meshes using rigid transforms only."""
 from pathlib import Path
 import sys,json
 import numpy as np
@@ -7,7 +7,7 @@ from scipy.integrate import cumulative_trapezoid
 from scipy.interpolate import interp1d
 
 out=Path(sys.argv[1])
-r7=out.parent/'m3b-r7'
+
 def smooth(x):
     t=np.clip(x,0,1)
     return t*t*(3-2*t)
@@ -44,57 +44,31 @@ def arm(points,j,name,side):
     local=roll.apply(np.c_[x,y,z*0])
     v=root+p+tilt.apply(local@B.T)
     wrist=root+path[-1]+(tip-arc)*T[:,2]
+    if name=='knight' and side=='L':
+        u=smooth(t/(tip-3))
+        v=Rotation.from_euler('y',-.187*u[:,None]).apply(v-wrist)+wrist
+        v[:,0]+=1.1*u
+        wrist[0]+=1.1
     return v,wrist,T
 
-def prop(name,side,wrist,T,scales,magic=False):
-    sx,sy,sz=scales
-    L=side=='L'
-    if L and name in ('rook','knight'):
-        k=name+'_shield'
-        f=np.load(r7/(k+'.npz'))['f']
-        v=np.load(r7/(k+'-saved.npy')).astype(float)
-        rook=name=='rook'
-        cx,cy,cz=(-11.82,3.96,1.45) if rook else (-9.95,3.15,.2)
-        x,y,z=v.T
-        u=x-cx
-        dz=z-cz
-        w=smooth((y-(.35 if rook else -.35))/1.45)*smooth((6.5-abs(dz))/2.25)*smooth((3.55-abs(u))/1.25)
-        x+=w*(u*((.61 if rook else .54)-1))
-        y+=w*(.22*(dz/4)**2 if rook else .79*(dz/4)**2-.02*dz-.26*(y-cy))
-        y-=(.19 if rook else .6)*smooth((x+7)/1.5)*smooth((y+1)/4)*smooth((7-abs(dz))/3)
-        center=[cx+4.98*sz,cy-3.03*sy,cz]
-        v=(v-center)@np.array([[0,1,0],[-1,0,0],[0,0,1.]])+wrist
-        return k,v,f
-    if L and name=='king':
-        return None
-    k={'king':'king_sword','rook':'rook_sword','knight':'knight_spear','bishop':'bishop_book' if L else 'bishop_crozier'}[name]
-    data=np.load((out.parent/'m3b-r9' if name=='bishop' else out)/(k+'.npz'))
-    v=data['v'].astype(float)
-    if L:
-        v+=wrist+np.array([-.06,-5.51*sz,8.55+1.91*sy])
-    else:
-        # Adapt the ornamental geometry to the hand profile of each statue.
-        origin={'bishop':13.75,'rook':3.,'king':.55,'knight':-5.}[name]
-        z=v[:,2].copy()
-        sel=abs(z-origin)<.45
-        v[:,:2]-=(v[sel,:2].min(0)+v[sel,:2].max(0))*.5
-        v[:,2]-=origin
-        if name=='king':
-            v[:,2]+=np.clip(v[:,2],-2.65,2.65)*1.69
-        if name=='rook':
-            v[:,2]+=np.clip(v[:,2],-3.4,3.4)*.49
-        r=np.hypot(v[:,0],v[:,1])
-        amount=smooth((6.5-abs(v[:,2]))/2)
-        if name=='bishop':
-            # Both studies share one continuous profile and differ only in elevation.
-            offset=v[:,2]+9.875
-            amount=smooth((24.-abs(offset))/9.)
-            r=r/(1+.012*np.sin(.21*offset))
-            if magic:
-                v[:,2]+=19.75
-        v[:,:2]*=1+amount[:,None]*(1.6*np.array([sy,sz])/np.maximum(r[:,None],.8)-1)
-        v+=wrist+np.array([3.43*sy,-4.95*sz,0])
-    return k,v,data['f']
+def prop(name,side,wrist,scales,magic):
+    from riding import SCALE
+    key={'king':'sword','rook':'sword','bishop':'crozier','knight':'spear'}[name]
+    if side=='L':key='book' if name=='bishop' else 'shield'
+    k=name+'_'+key
+    d=np.load(out/'masters'/(k+'.npz'))
+    offset=wrist.copy()*(SCALE if name=='knight' else 1)
+    rotation=np.eye(3)
+    if name=='knight' and key=='shield':
+        rotation=Rotation.from_euler('y',-.187).as_matrix()
+    if key=='book':
+        _,sy,sz=scales
+        offset+=[-.06,-5.51*sz,8.55+1.91*sy]
+        if magic:
+            rotation=Rotation.from_euler('z',.46).as_matrix()
+            offset=wrist+[0,-5,16]-d['v'].mean(0)@rotation.T
+    if magic and key=='crozier':offset[2]+=19.75
+    return k,dict(v=d['v']@rotation.T+offset,f=d['f'],rotation=rotation,offset=offset)
 
 def build(label):
     magic=label=='magic'
@@ -103,10 +77,12 @@ def build(label):
     data=dict(np.load(out/('magic-raw.npz' if magic else n+'-figure.npz')))
     v=data['v'].astype(float)
     robe=np.load(out.parent/'m3b-r2'/(n+'-fabric.npz'))['v'].astype(float)
-    joints=json.loads((out/(n+'-joints.json')).read_text())
+    joints=json.loads((out/('magic-joints.json' if magic else n+'-joints.json')).read_text())
+    scale=1.
     shift=np.zeros(3)
     if name=='knight':
-        from riding import mount
+        from riding import mount,SCALE
+        scale=SCALE
         shift=mount(v,robe,data)
     objects={}
     if name=='king':
@@ -120,17 +96,17 @@ def build(label):
         ids=data[side+'arm']
         v[ids],wrist,T=arm(v[ids],j,name,side)
         sleeve=dict(np.load(out/(n+'-sleeve'+side+'.npz')))
-        sleeve['v']=arm(sleeve['v'],j,name,side)[0]+shift
+        sleeve['v']=arm(sleeve['v'],j,name,side)[0]*scale+shift
         objects['sleeve'+side]=sleeve
-        k,p,f=prop(name,side,wrist,T,j['scales'],magic)
-        if magic and side=='L':
-            p=(p-p.mean(0))@Rotation.from_euler('z',.46).as_matrix().T+wrist+[0,-5,16]
-        objects[k]=dict(v=p+shift,f=f)
-        print(name,side,wrist+shift,k,p.min(0)+shift,p.max(0)+shift,flush=True)
-    data['v']=v+shift
+        k,d=prop(name,side,wrist,j['scales'],magic)
+        d['offset']+=shift
+        d['v']+=shift
+        objects[k]=d
+        print(label,k,d['v'].min(0),d['v'].max(0),flush=True)
+    data['v']=v*scale+shift
     objects['figure']=data
     if name=='knight':
-        objects['fabric']=dict(v=robe+shift)
+        objects['fabric']=dict(v=robe*scale+shift)
     for key,d in objects.items():
         np.savez(out/(label+'_'+key+'.npz'),**d)
 if __name__=='__main__':

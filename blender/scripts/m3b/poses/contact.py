@@ -46,14 +46,14 @@ for label in sys.argv[sys.argv.index('--')+2:]:
         row['self_pairs']=len(intersect(v,f[use[f].all(1)]))
         report[key]=row
     if label=='knight':
-        sys.path.insert(0,str(Path(__file__).parent.parent/'saddle'))
-        from proportions import assets
-        for key,(a,t) in assets(out.parent/'m3b-r6d'):
+        sys.path.insert(0,str(Path(__file__).parent))
+        from riding import assets
+        for key,(a,t) in assets(out):
             if key=='seat':
                 q=v[(abs(v[:,0])<7)&(v[:,2]>36)&(v[:,2]<44)]
                 report[key]=distance(bvh(a,t[(a[t,2]>32).any(1)]),q)
             if key.startswith('frame'):
-                q=v[(v[:,2]<18)&(v[:,0]*a[0,0]>0)]
+                q=v[(v[:,2]<30)&(v[:,0]*a[0,0]>0)]
                 report[key]=distance(bvh(a,t),q)
     print(label,report,flush=True)
     (out/(label+'-contact.json')).write_text(json.dumps(report,indent=2))

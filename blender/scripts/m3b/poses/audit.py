@@ -1,4 +1,4 @@
-﻿"""Check the reported samples, then hash the local delivery."""
+"""Check the reported samples, then hash the local delivery."""
 import hashlib,json,sys
 from pathlib import Path
 
@@ -7,6 +7,9 @@ def read(name):
     return json.loads((out/(name+'.json')).read_text(encoding='utf-8'))
 
 assert read('source-integrity')['identical']
+assert not any(read('local').values())
+assert len(read('verified'))==16
+assert read('metrics')['mount']['shin_max_error_mm']<1e-5
 browser=read('browser')
 counts=read('mesh-counts')
 assert counts.keys()==browser.keys()=={'king','rook','knight','bishop','magic'}

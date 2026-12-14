@@ -32,6 +32,7 @@ def create(key,d,mats):
     put(obj,v)
     return obj
 
+palette={'horse':(.56,.46,.33),'seat':(.31,.105,.049),'frame':(.79,.46,.12),'strap':(.16,.06,.029)}
 def study(sample):
     name='bishop' if sample=='magic' else sample
     n=name+('_rider' if name=='knight' else '_body')
@@ -54,15 +55,8 @@ def study(sample):
         put(obj,read('cape')['v'] if name=='king' else np.load(out.parent/'m3b-r5c/bishop_cope-clean.npz')['open'])
     if name=='knight':
         put(bpy.data.objects[n+'.fabric'],read('fabric')['v'])
-        with bpy.data.libraries.load(str(out.parent/'m3b-r6d/knight_horse.blend'),link=False) as (a,b):
-            b.objects=a.objects
-        for obj in b.objects:
-            if obj and obj.type=='MESH':
-                bpy.context.scene.collection.objects.link(obj)
-                if obj.name.startswith('strap'):
-                    sys.path.insert(0,str(Path(__file__).parent))
-                    from riding import strap
-                    put(obj,strap(mesh_data(obj)['v']))
+        for part in ['horse','seat','frameL','frameR','strapL','strapR']:
+            create(part,np.load(out/'masters'/(part+'.npz')),[material(part,palette[part.rstrip('LR')])])
     keys=dict(bishop=['book','crozier'],king=['sword'],rook=['shield','sword'],knight=['shield','spear'])
     for k in keys[name]:
         label=name+'_'+k
@@ -77,9 +71,9 @@ def study(sample):
     center=centers[name]
     size=140 if name=='king' else 114
     if sample=='magic':
-        center,size=(0,-4,52),116
-    configure('R9b | '+sample,center,size)
-    bpy.context.scene['stage']='R9b | posed study'
+        center,size=(0,-4,55),119
+    configure('R9c | '+sample,center,size)
+    bpy.context.scene['stage']='R9c | posed study'
     for area in bpy.context.screen.areas:
         if area.type=='VIEW_3D':
             area.spaces.active.region_3d.view_rotation=Vector((.48,1,-.23)).to_track_quat('-Z','Y')
@@ -91,7 +85,12 @@ def study(sample):
     if name=='knight':
         view('side',center,(-1,0,.08),size)
         view('seat',(0,-2,38),(-1,-.25,.07),55)
-        view('boot',(-16.9,-3.5,21),(-1,-.25,.13),21)
+        for obj in bpy.context.scene.objects:
+            obj.hide_render=obj.name not in (n+'.figure','frameR','frameL','seat','strapR','strapL','horse')
+        view('legs',(0,-2,38),(-1,-.25,.12),50)
+        view('legs-front',(0,-3,38),(.1,-1,.46),52)
+        for obj in bpy.context.scene.objects:obj.hide_render=False
+        view('boot',(-15,-7,28),(-1,-.25,.13),21)
 
     if name=='bishop':
         view('pages',(13,-17,56),(.78,.16,.24),32)
@@ -117,6 +116,44 @@ def study(sample):
         export_image_format='NONE',export_normals=False)
 for name in sys.argv[sys.argv.index('--')+2:]:
     if name.startswith('--'):continue
+    if '--rest' in sys.argv:
+        sys.path.insert(0,str(Path(__file__).parent))
+        from riding import SCALE
+        factor=SCALE if name=='knight' else 1
+        n=name+('_rider' if name=='knight' else '_body')
+        open_blend(out.parent/'m3b-r4'/(n+'.blend'))
+        for obj in list(bpy.context.scene.objects):
+            if obj.type!='MESH':
+                bpy.data.objects.remove(obj,do_unlink=True)
+            elif obj.name==n+'.figure' and name in ['knight','bishop']:
+                mats=list(obj.data.materials)
+                bpy.data.objects.remove(obj,do_unlink=True)
+                data=dict(np.load(out/(name+'-rest-raw.npz')))
+                data['v']*=factor
+                create(n+'.figure',data,mats)
+            elif factor!=1:
+                put(obj,mesh_data(obj)['v']*factor)
+        configure('R9c | '+name+' rest',(0,0,43),106)
+        save(out/'masters',n)
+        if name in ('rook','knight'):
+            data=np.load(out/'masters'/(name+'_shield.npz'))
+            v=data['v'].copy()
+            v[:,:2]=v[:,[1,0]]*[-1,1]
+            v[:,0]+=40*factor-v[:,0].mean()
+            v[:,2]+=(51.085 if name=='rook' else 44.167)*factor
+            create('height',dict(v=v,f=data['f']),[material('height',(.56,.3,.125))])
+            bpy.context.view_layer.update()
+            shot(out,name+'-standing',(14*factor,0,47*factor),(0,-1,0),103*factor)
+        continue
+    if '--masters' in sys.argv:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        for p in sorted((out/'masters').glob('*.npz')):
+            if (name=='horse') != (p.stem.rstrip('LR') in palette):continue
+            if name!='horse' and name!=p.stem:continue
+            obj=create(p.stem,np.load(p),[material(p.stem,palette.get(p.stem.rstrip('LR'),(.65,.48,.31)))])
+        configure('R9c | '+name,(0,0,29) if name=='horse' else (0,0,0),112)
+        save(out/'masters',name)
+        continue
     if '--detail' not in sys.argv:
         study(name)
         continue
