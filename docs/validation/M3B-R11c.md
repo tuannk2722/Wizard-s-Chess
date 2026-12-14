@@ -10,7 +10,7 @@ Thư mục bằng chứng D:\Wizard's Chess\validation\latest\m3b-r11c gồm kin
 
 - Bỏ phép khoét đáy R11b. Dùng lại khối R8 và căn phần nền phía sau ngai Vua theo một mặt chung. Bỏ phần lệch ở hai mép và bồi chân bệ, giữ chênh lệch cục bộ tạo hoa văn. Hai tựa kết thúc ở cao độ vai của từng mẫu ngồi. Thay đổi chiều cao cũng làm thay đổi tỷ lệ dọc của họa tiết.
 - Giữ X, đưa mặt bệ tiến về −Y. Biên dạng mặt trước đổi theo cao độ và lớp gần nhất. Ở Vua, tà áo nằm giữa bệ và chân phía trên cổ chân. Để tà xuôi thẳng, bỏ hệ số mở ngang ở gấu và đưa phần dưới qua mép trước. Khe vẫn để hở một lượng nhỏ tránh xuyên.
-- Cánh tay Vua dùng 58 vòng tiết diện của mỗi bên trên R4. Đặt các vòng theo tiếp tuyến đường cong khuỷu, xoay vải theo cùng đường cong rồi nối dần về đường may vai và cổ tay R11b. Giữ bàn tay và dáng cầm. Sau khi sửa tay, đã nâng cục bộ mặt tỳ phía trước tay vịn Vua để đỡ ống tay phải.
+- Cánh tay Vua dùng 58 vòng tiết diện của mỗi bên trên R4. Đặt các vòng theo tiếp tuyến đường cong khuỷu, xoay vải theo cùng đường cong rồi nối dần về đường may vai và cổ tay R11b. Giữ bàn tay và dáng cầm. Lượt chỉnh trực tiếp R11c lấy đỉnh vai áo làm mốc, kéo dài và hạ tay vịn tới cạnh trước bệ, căn hai má ngoài và giữ phù điêu.
 
 ## Bằng chứng kiểm thử
 
@@ -18,10 +18,10 @@ Thư mục bằng chứng D:\Wizard's Chess\validation\latest\m3b-r11c gồm kin
 
 | Mẫu | Ngai R11b | Ngai R11c | Toàn quân R11c | Khoảng gần nhất theo dải |
 |---|---|---|---|---|
-| Vua | 42,62 × 30,44 × 83,49 | 42,62 × 33,33 × 62,10 | 44,26 × 47,00 × 95,25 | 0,175–0,258 |
+| Vua | 42,62 × 30,44 × 83,49 | 42,62 × 33,33 × 68,50 | 44,26 × 47,00 × 95,25 | 0,175–0,258 |
 | Hậu | 37,90 × 27,75 × 63,60 | 37,90 × 30,69 × 53,20 | 44,58 × 45,35 × 83,12 | 0,163–0,268 |
 
-Lát qua đế Vua đo 28,30 và Hậu 20,80. Hai mặt trước tiến thêm 3,97 và 2,94 dọc −Y theo đỉnh xa nhất. Ống tay phải Vua cách tay vịn 0,204. Sau khi mở lại, arms.json không ghi nhận cặp tự giao ở hai cánh tay và tay áo, cũng không thấy xuyên thân ở vùng đã kiểm. BLEND và GLB giữ riêng.
+Lát qua đế Vua đo 28,30 và Hậu 20,80. Hai mặt trước tiến thêm 3,97 và 2,94 dọc −Y theo đỉnh xa nhất. Số đo khe ống tay 0,204 thuộc lần xuất trước khi hạ tay vịn. Ảnh trình duyệt và phép thử trình duyệt thuộc lần xuất trước. Sau khi mở lại, arms.json không ghi nhận cặp tự giao ở hai cánh tay và tay áo, cũng không thấy xuyên thân ở vùng đã kiểm. BLEND và GLB giữ riêng.
 
 Các dải cao 3 mm từ Z 0 đến 28,5 với Vua và 20,75 với Hậu, dải cuối ngắn hơn. front_bands trong *-dimensions.json ghi khoảng cách gần nhất giữa đỉnh lưới của từng lớp phía trước và tam giác bệ qua BVH. Dùng lớp tiếp giáp bệ để báo cáo cho mỗi dải. Đây không phải khe đồng đều trên mọi điểm của bắp chân và vải. *-contacts.json đo giao cắt theo từng cặp, *-layers.json tách phần ghép sẵn ở eo. Các lớp tại eo còn chồng nhau như ở bản đứng. Không đánh giá chuyển động, sức tì hay mọi khả năng tự giao trên toàn tượng.
 

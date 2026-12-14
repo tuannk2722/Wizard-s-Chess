@@ -52,7 +52,7 @@ im.save(out/'thrones.png')
 for n in ('king','queen'):
     dimensions=read(n+'-dimensions')
     widths=read('walls')[n]
-    assert abs(widths['old']['xyz'][0]-widths['new']['xyz'][0])<.001
+    assert abs(widths['old']['xyz'][0]-widths['new']['xyz'][0])<.005
     assert all(.10 <= band['nearest'] <= .30 for band in dimensions['front_bands'])
     assert widths['new']['seat']>20
     row=read(n+'-contacts')

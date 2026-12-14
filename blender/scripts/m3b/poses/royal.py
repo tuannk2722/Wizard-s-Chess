@@ -64,8 +64,8 @@ def seat(n):
         shot(out,n+'-'+label,center,d,(121 if k else 108) if label=='angle' else span)
     if '--save' in args:
         for ob in bpy.context.scene.objects:ob.hide_render=ob.name!=chair
-        shot(out,n+'-profile',(0,-2,31 if k else 27),(1,0,0),72 if k else 61)
-        shot(out,n+'-relief',(0,-2,31 if k else 27),(0,1,0),72 if k else 61)
+        shot(out,n+'-profile',(0,-2,34 if k else 27),(1,0,0),76 if k else 61)
+        shot(out,n+'-relief',(0,-2,34 if k else 27),(0,1,0),76 if k else 61)
         shot(out,n+'-bottom',(0,0,0),(.11,-.13,-1),56)
         for ob in bpy.context.scene.objects:ob.hide_render=False
         shot(out,n+'-top',center,(0,-.01,1),66)

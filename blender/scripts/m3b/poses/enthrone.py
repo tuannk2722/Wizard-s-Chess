@@ -51,7 +51,25 @@ def chair(v,k):
         ref=np.interp(z,[0,6,14,20],[12.44,12.35,12.21,12.15])
         w=ease((-yy-2)/8)*ease((27-z)/6)
     face=-edge+.24*(yy+ref)
+    raw_y=yy.copy()
     yy+=w*(face-yy)
+    if k:
+        # Level the carved outer panels without moving the inner seat.
+        rim=np.interp(z,[0,5,11,17,23,32,39,41,44,47,50,54],
+                         [21.16,21.16,21,20.82,20.60,20.45,20.53,20.86,21.31,21.13,20.72,20.72])
+        u=abs(xx)
+        xx+=np.sign(xx)*ease((u-17)/3)*(21.2367-rim)
+        xx=np.sign(xx)*np.minimum(abs(xx),21.31145)
+        # Carry the front posts through to the front fascia, clear of cloth.
+        post=ease((u-13)/3)*ease((z-20)/7)*ease((-raw_y-1)/10)
+        front=np.interp(z,[20,25,28,32,36,41,44],[14.8,14.3,13.53,13.05,12.8,12.72,12.6])
+        yy+=post*(-18.3+.55*(raw_y+front)-yy)
+        # Straight rail, blending into a rising rear fillet.
+        rail=ease((u-12)/3)*ease((z-30)/11)
+        drop=np.interp(yy,[-19,-15,-11,-8,-5,-2,0,2,4,6],
+                           [1.52,1.52,1.27,1.27,1.45,1.82,1.8,1.25,.45,0])
+        z-=rail*drop*ease((54-z)/7)
+        z+=6.4*np.clip((z-45)/17.1,0,1)
     return np.c_[xx,yy,z]
 
 def queen_arm(p,sleeve=False):
