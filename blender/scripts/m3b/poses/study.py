@@ -7,7 +7,7 @@ sys.path.insert(0,str(Path(__file__).parent.parent/'mantles'))
 from capture import mesh_data,open_blend,write_json
 from scene import material,save,shot,configure
 out=Path(sys.argv[sys.argv.index('--')+1])
-stage='R9d' if (out/'leg.json').exists() else 'R9c'
+stage='R9e' if (out/'refined.json').exists() else 'R9d' if (out/'leg.json').exists() else 'R9c'
 
 def put(obj,v):
     co=(v*.001).astype('f')
@@ -118,6 +118,25 @@ def study(sample):
         export_image_format='NONE',export_normals=False)
 for name in sys.argv[sys.argv.index('--')+2:]:
     if name.startswith('--'):continue
+    if '--ratio' in sys.argv:
+        for label,base in [('old',out.parent/'m3b-r9d'),('new',out)]:
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            for k in ['figure','knight_spear','sleeveR']:
+                d=np.load(base/('knight_'+k+'.npz'))
+                obj=create(k,dict(v=d['v'],f=d['f']),[material(k,(.66,.49,.28) if k=='knight_spear' else (.6,.56,.51))])
+            bpy.context.view_layer.update()
+            shot(out,label+'-staff',(-11,-11.85,53),(0,-1,.03),44)
+            shot(out,label+'-hand',(-11,-11.85,53),(-.58,-1,.13),20)
+        continue
+    if '--tack' in sys.argv:
+        for label,base in [('old',out.parent/'m3b-r9d'),('new',out)]:
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            for part in ('horse','seat','frameL','frameR','strapL','strapR'):
+                create(part,np.load(base/'masters'/(part+'.npz')),[material(part,palette[part.rstrip('LR')])])
+            bpy.context.view_layer.update()
+            shot(out,label+'-tack',(-12,-7,31),(-.8,-1,.15),28)
+            shot(out,label+'-leather',(-12,-7,31),(-1,-.3,.08),30)
+        continue
     if '--rest' in sys.argv:
         sys.path.insert(0,str(Path(__file__).parent))
         from riding import SCALE
@@ -156,6 +175,14 @@ for name in sys.argv[sys.argv.index('--')+2:]:
         configure(stage+' | '+name,(0,0,29) if name=='horse' else (0,0,0),112)
         save(out/'masters',name)
         continue
+    if '--relief' in sys.argv:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        panel=np.load(out/'masters'/(name+'_shield.npz'))
+        create('panel',panel,[material('panel',(.43,.23,.105))])
+        bpy.context.view_layer.update()
+        shot(out,name+'-face',(3,0,-9),(1,.08,.05),56 if name=='rook' else 42)
+        shot(out,name+'-rivets',(3,0,0),(-1,0,0),25 if name=='rook' else 19)
+        continue
     if '--detail' not in sys.argv:
         study(name)
         continue
@@ -172,5 +199,8 @@ for name in sys.argv[sys.argv.index('--')+2:]:
     mid=v[body['Lhand']].mean(0)+[0,7,0]
     bpy.context.view_layer.update()
     shot(out,name+'-loops',mid,(-1,-.19,.32),32)
+    if stage=='R9e':
+        shot(out,name+'-rear',mid,(-1,0,.07),33)
+        shot(out,name+'-oblique',mid,(-.42,.92,.13),33)
     shot(out,name+'-end',mid,(-.47,-1,.15),29)
     shot(out,name+'-inner',mid,(-.72,-.54,-.62),32)
