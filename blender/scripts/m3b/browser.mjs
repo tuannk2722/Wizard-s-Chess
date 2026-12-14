@@ -48,9 +48,10 @@ try {
     const mantle = process.argv.includes('--mantles') ? name : null
     const saddle = process.argv.includes('--saddle')
     const shields = process.argv.includes('--shields')
+    const pose = process.argv.includes('--poses') ? name : null
     const props = process.argv.includes('--props') ? name : null
     const throne = process.argv.includes('--thrones') ? name : null
-    const actual = await page.evaluate(async ({ figure, waist, arms, mantle, saddle, shields, throne, props, parts }) => {
+    const actual = await page.evaluate(async ({ figure, waist, arms, mantle, saddle, shields, throne, props, pose, parts }) => {
       const T = await import('three')
       const {GLTFLoader} = await import('/examples/jsm/loaders/GLTFLoader.js')
       const loader = new GLTFLoader()
@@ -59,7 +60,7 @@ try {
         for (let i=0; i<parts; i++) buffers.push(await (await fetch('/part-'+i)).arrayBuffer())
         return loader.parseAsync(await new Blob(buffers).arrayBuffer(), '')
       }
-      const {scene} = await (mantle || throne ? loadParts() : loader.loadAsync('/sample.glb'))
+      const {scene} = await (mantle || throne || pose ? loadParts() : loader.loadAsync('/sample.glb'))
       const renderer = new T.WebGLRenderer({antialias:true, preserveDrawingBuffer:true})
       renderer.setSize(760, 760)
       renderer.setClearColor(0x192633)
@@ -84,6 +85,14 @@ try {
         camera.updateProjectionMatrix()
         light.position.set(2,5,4)
         scene.overrideMaterial = new T.MeshStandardMaterial({color:0xede0c4, roughness:.88, side:T.DoubleSide})
+      }
+      if (pose) {
+        const h = pose === 'king' ? .063 : .05
+        camera.zoom = size/(pose === 'king' ? .074 : .058)
+        camera.position.set(-.078, .093, .19)
+        camera.lookAt(0,h,.005)
+        camera.updateProjectionMatrix()
+        light.position.set(-2,4,3)
       }
       if (props) {
         const book = props === 'bishop_book'
@@ -154,7 +163,7 @@ try {
         visible = renderer.info.render.triangles
       }
       return {triangles, visible, ...(mantle && {morphs}), error:renderer.getContext().getError()}
-    }, {figure:name !== 'king_scabbard', waist, arms, mantle, saddle, shields, throne, props, parts})
+    }, {figure:name !== 'king_scabbard', waist, arms, mantle, saddle, shields, throne, props, pose, parts})
     await page.screenshot({path:resolve(folder, name+'-browser.png')})
     await page.close()
     report[name] = {actual, errors, validator:check.issues, version:check.validatorVersion}

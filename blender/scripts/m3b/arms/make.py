@@ -173,12 +173,14 @@ def limb(out,n,side,data,build,hand):
                 frame=flip[:,None]*m,W=W*flip,elbow=xyz(np.r_[curve(mid),z_elbow]))
 
 
-def save(out,n):
+def save(out,n,poses=None):
     data=dict(np.load(out/(n+'-cut.npz')))
     b=Build(data)
     info={}
-    hand=palm(n)
+    hand=None if poses else palm(n)
     for side in 'LR':
+        if poses:
+            hand=palm(n,poses.get(side))
         info[side]=limb(out,n,side,data,b,hand)
     v,f,tag=np.vstack(b.blocks),np.vstack(b.faces),np.hstack(b.tags)
     extra=len(f)-len(data['f'])

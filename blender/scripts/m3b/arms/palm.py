@@ -14,7 +14,7 @@ styles={
 }
 
 
-def palm(n):
+def palm(n,pose=None):
     (cx,cy),angle,scale,length,curl,reach=styles[n]
     ca,sa=np.cos(angle),np.sin(angle)
     basis=np.array([[ca,-sa,0],[sa,ca,0],[0,0,1]])
@@ -86,6 +86,8 @@ def palm(n):
             t=sum([.46,.31,.23][:index+1])
             a=bend*angle
             pts.append([u+fan*t,pts[-1][1]+l*portion*np.sin(a),pts[-1][2]+l*portion*np.cos(a)])
+        if pose:
+            pts=pose.digit(j,pts)
         path=np.array(pts)
         paths.append(path)
         profile=PchipInterpolator(range(5),path)
@@ -109,10 +111,14 @@ def palm(n):
         tip+=gate*(.049*np.exp(-((d-1)/.16)**2)-.043*np.exp(-(d/.87)**4))
     thumb=[[1.7,.15,1.41],[2.63,.57,2.18],[3.7*reach,1.17,3.31],
            [4.39*reach,1.78,4.67],[4.5*reach,2.21+.35*curl,6.32]]
+    if pose:
+        thumb=pose.thumb(thumb)
     path=np.asarray(thumb)
     paths.append(path)
     sweep(PchipInterpolator(range(5),path)(np.arange(0,4.1,.5)),
           [1.45,1.39,1.3,1.18,1.08,.98,.97,.90,.835],.46)
+    if pose:
+        field=pose.clearance(x,y,z,field)
     verts,faces,_,_=marching_cubes(field,0,spacing=(step,)*3,allow_degenerate=False)
     assert np.all(field[:,:,-1]>0) and np.all(field[[0,-1]]>0) and np.all(field[:,[0,-1]]>0)
     local=verts+np.array([-6.8,-4,-1.8])
