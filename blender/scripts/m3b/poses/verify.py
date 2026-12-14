@@ -25,9 +25,12 @@ for path in sorted(lib.glob('*.blend')):
     assert row,path
     report[path.name]=row
     print(path.name,row,flush=True)
-for name in ('knight','king','bishop','magic','rook'):
+names=('knight','king','rook') if '--fit' in sys.argv else ('knight','king','bishop','magic','rook')
+for name in names:
     row={}
     for obj in open_blend(out/(name+'.blend')):
+        if obj.name.endswith('.figure'):
+            compare(obj,np.load(out/(name+'_figure.npz'))['v'])
         if obj.name in sizes:
             master=np.load(lib/(obj.name+'.npz'))['v']
             p=out/(name+'_'+obj.name+'.npz')

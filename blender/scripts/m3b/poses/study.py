@@ -7,6 +7,8 @@ sys.path.insert(0,str(Path(__file__).parent.parent/'mantles'))
 from capture import mesh_data,open_blend,write_json
 from scene import material,save,shot,configure
 out=Path(sys.argv[sys.argv.index('--')+1])
+stage='R9d' if (out/'leg.json').exists() else 'R9c'
+
 def put(obj,v):
     co=(v*.001).astype('f')
     obj.data.vertices.foreach_set('co',co.ravel())
@@ -72,8 +74,8 @@ def study(sample):
     size=140 if name=='king' else 114
     if sample=='magic':
         center,size=(0,-4,55),119
-    configure('R9c | '+sample,center,size)
-    bpy.context.scene['stage']='R9c | posed study'
+    configure(stage+' | '+sample,center,size)
+    bpy.context.scene['stage']=stage+' | posed study'
     for area in bpy.context.screen.areas:
         if area.type=='VIEW_3D':
             area.spaces.active.region_3d.view_rotation=Vector((.48,1,-.23)).to_track_quat('-Z','Y')
@@ -133,7 +135,7 @@ for name in sys.argv[sys.argv.index('--')+2:]:
                 create(n+'.figure',data,mats)
             elif factor!=1:
                 put(obj,mesh_data(obj)['v']*factor)
-        configure('R9c | '+name+' rest',(0,0,43),106)
+        configure(stage+' | '+name+' rest',(0,0,43),106)
         save(out/'masters',n)
         if name in ('rook','knight'):
             data=np.load(out/'masters'/(name+'_shield.npz'))
@@ -151,7 +153,7 @@ for name in sys.argv[sys.argv.index('--')+2:]:
             if (name=='horse') != (p.stem.rstrip('LR') in palette):continue
             if name!='horse' and name!=p.stem:continue
             obj=create(p.stem,np.load(p),[material(p.stem,palette.get(p.stem.rstrip('LR'),(.65,.48,.31)))])
-        configure('R9c | '+name,(0,0,29) if name=='horse' else (0,0,0),112)
+        configure(stage+' | '+name,(0,0,29) if name=='horse' else (0,0,0),112)
         save(out/'masters',name)
         continue
     if '--detail' not in sys.argv:
@@ -170,4 +172,5 @@ for name in sys.argv[sys.argv.index('--')+2:]:
     mid=v[body['Lhand']].mean(0)+[0,7,0]
     bpy.context.view_layer.update()
     shot(out,name+'-loops',mid,(-1,-.19,.32),32)
+    shot(out,name+'-end',mid,(-.47,-1,.15),29)
     shot(out,name+'-inner',mid,(-.72,-.54,-.62),32)
