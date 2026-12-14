@@ -1,5 +1,7 @@
 # M3B-R9e — Quai khiên, tay Vua, thân giáo và dây bàn đạp
 
+> Cập nhật trực tiếp R9e theo yêu cầu chủ dự án. Khiên Xe rộng hơn với mép trên cong, mũi giáo Mã nhỏ và nhọn hơn. Xem views/rook-face.png và views/knight-tip.png. Các số liệu QA, ảnh đối chiếu và SHA256SUMS.txt bên dưới thuộc lần xuất trước hai thay đổi này. Không chạy lại bộ kiểm thử.
+
 ## Phạm vi
 
 Yêu cầu trực tiếp của chủ dự án trên nền R9d, nhánh `feat/r9e-contact` từ `22f793b`. Theo [SPEC](../SPEC.md) §6.3, §6.6, §11–12, PIPE-03/07/08. Bằng chứng tại `D:\Wizard's Chess\validation\latest\m3b-r9e`. Các tệp king, rook, knight có cả BLEND và GLB. Năm BLEND trong masters chứa thay đổi chuẩn của đợt này, gồm bộ ngựa với hai dây mới. Giữ bản cũ riêng.

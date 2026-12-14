@@ -57,6 +57,16 @@ def staff():
     # Keep the rounded end inside the same envelope, including the last fraction of a millimetre.
     cap=center+(v[:,:2]-c)*[.737,.745]
     v[:,:2]=cap+(target-cap)*w[:,None]+(v[:,:2]-cap)*ease((z-15.4)/1.85)[:,None]
+    # Slim leaf silhouette with a pointed outline, leaving the shaft untouched.
+    mask=z>15.4
+    h=z[mask]
+    t=np.clip((h-15.4)/(z.max()-15.4),0,1)
+    centerline=np.column_stack([np.interp(h,[15.4,18,21,24,27,z.max()],c)
+        for c in ([center[0],1.74,1.88,2,1.86,1.77],[center[1],-3.14,-3.18,-3.25,-3.45,-3.55])])
+    width=1-.24*ease(t/.23)
+    width*=np.sqrt(np.maximum(.001,1-np.clip((t-.59)/.41,0,1)))
+    v[mask,:2]=center+(v[mask,:2]-centerline)*width[:,None]
+    v[mask,2]-=1.35*t*t
     publish('knight','knight_spear',v,d['f'])
 
 def straps():
@@ -123,6 +133,14 @@ def panel(n):
     extra=np.maximum(0,reach-fixed)*ease((y+11)/3)*ease((21-abs(z))/10)
     depth=ease((ref+1.84-x)/1.57) if rook else ease((ref+1.38-x)/1.24)
     v[:,0]-=u*(fixed+extra*depth)
+    if rook:
+        # Enlarge the perimeter outside the two attachment patches.
+        side=y-1.02
+        outer=ease((abs(side)-7.4)/6.2)
+        end=ease((abs(z)-8.6)/6)
+        v[:,1]+=.16*side*(outer+end*(1-outer))
+        v[:,2]+=(3.65-2.7*(side/13.57)**2)*ease((z-8.35)/4.65)
+        v[:,2]-=3.9*ease((-z-9)/29)
     publish(n,k,v,d['f'])
 
 if __name__=='__main__':
