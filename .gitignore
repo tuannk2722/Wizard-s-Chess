@@ -12,3 +12,4 @@ __pycache__/
 *.key
 references/
 assets/raw/
+assets/processed/
