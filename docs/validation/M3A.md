@@ -8,4 +8,4 @@ Hai thư mục nguồn đi kèm là `D:\Wizard's Chess Assets` gồm 30 nguồn 
 
 [Script chạy lại](../../blender/scripts/m3a/reproduce.ps1) sử dụng PowerShell, Blender headless, NumPy và Pillow. Chạy từ thư mục dự án chính với các tham số chỉ đường dẫn nguồn và thư mục đầu ra mới dưới `validation/latest/`.
 
-Ghi công, giới hạn hình học và SHA‑256 của dữ liệu đầu vào được lưu cùng hồ sơ cục bộ. Cổng M3A dừng ở báo cáo, ảnh, scene baseline và đề xuất tái dựng. Nghiệm thu phương án chức năng và nghệ thuật chờ chủ dự án.
+Giới hạn hình học và SHA‑256 của dữ liệu đầu vào được lưu cùng hồ sơ cục bộ. Cổng M3A dừng ở báo cáo, ảnh, scene baseline và đề xuất tái dựng. Nghiệm thu phương án chức năng và nghệ thuật chờ chủ dự án.

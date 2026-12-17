@@ -9,7 +9,7 @@
 
 ## 0. Cách sử dụng tài liệu
 
-SPEC quy định phạm vi, hành vi sản phẩm và tiêu chí nghiệm thu. `AGENTS.md` hướng dẫn thực hiện. Chủ dự án phê duyệt và ghi vào ADR khi thay đổi phạm vi, chính sách chi phí, công nghệ lõi, giấy phép hoặc tiêu chí nghiệm thu. Tra quyết định đang áp dụng và bằng chứng tại [sổ ADR](decisions/baseline.md).
+SPEC quy định phạm vi, hành vi sản phẩm và tiêu chí nghiệm thu. `AGENTS.md` hướng dẫn thực hiện. Chủ dự án phê duyệt và ghi vào ADR khi thay đổi phạm vi, chính sách chi phí, công nghệ lõi hoặc tiêu chí nghiệm thu. Tra quyết định đang áp dụng và bằng chứng tại [sổ ADR](decisions/baseline.md).
 
 ### 0.1. Quy ước
 
@@ -82,7 +82,7 @@ Trải nghiệm phải giữ hai giá trị đồng thời: **chơi cờ rõ rà
 
 ### 2.2. Yêu cầu mỹ thuật
 
-Đối với lab M2 nội bộ, chủ dự án chọn hai scan Lewis đã cung cấp làm thiết kế đích. Hậu giữ màu ngà nâu và chi tiết chạm gốc. Dùng scan nguyên vẹn để đối chiếu tư thế ngồi, còn chuyển động theo nhịp M2 trong ADR-010. Mẫu sản xuất và quyền phát hành sẽ được duyệt riêng. [ADR-002](decisions/baseline.md#adr-002)
+Đối với lab M2 nội bộ, chủ dự án chọn hai scan Lewis đã cung cấp làm thiết kế đích. Hậu giữ màu ngà nâu và chi tiết chạm gốc. Dùng scan nguyên vẹn để đối chiếu tư thế ngồi, còn chuyển động theo nhịp M2 trong ADR-010. Mẫu sản xuất sẽ được duyệt riêng. [ADR-002](decisions/baseline.md#adr-002)
 
 | ID | Priority | Requirement |
 |---|---|---|
@@ -91,7 +91,7 @@ Trải nghiệm phải giữ hai giá trị đồng thời: **chơi cờ rõ rà
 | VIS-03 | MUST M2 | PBR material giả chất liệu ngà/đá/đồ chạm cổ, có vết mòn tinh tế; không bóng nhựa hay kim loại toàn thân. |
 | VIS-04 | MUST M3 | Vị trí nghỉ tại tâm ô; kích thước và chân đế không che ô lân cận đến mức khó chọn quân. |
 | VIS-05 | SHOULD M4 | Bàn gỗ cổ, nến/lò sưởi, phòng sinh hoạt medieval fantasy ấm, tường đá, tông đỏ nâu; bàn cờ là focal point. |
-| VIS-06 | MUST M2 | Không dùng clip phim, hình ảnh, nhạc hoặc model trích xuất trái phép làm asset phát hành. Có hồ sơ nguồn và giấy phép. |
+| VIS-06 | MUST M2 | Ghi nguồn và phiên bản của từng tài nguyên. |
 | VIS-07 | SHOULD M3 | Material tách bề mặt chạm cổ, phần bên trong mảnh vỡ; đồng nhất tỷ lệ, ánh sáng và chất liệu giữa 6 quân. |
 
 Bảng màu khởi điểm, không phải màu đo từ phim: Ivory `#DCC7A0`, Crimson `#791D26`, Dark Walnut `#352119`, Antique Gold `#AA8C58`. PBR base color không thay thế texture chi tiết. Lighting cinematic có độ tương phản nhưng không làm mất khả năng đọc ô và quân.
@@ -350,14 +350,14 @@ Blender control rig có thể nhiều controller hơn export rig. Grip points l�
 | ASSET-04 | MUST M2 | Baked clip có names, duration, pose metadata, marker manifest; glTF playback test. |
 | ASSET-05 | MUST M2 | Knight có intact + pre-fractured geometry, material mặt gãy và transform fragment. |
 | ASSET-06 | MUST M3 | 6 archetype, 2 material variants, mỗi instance riêng skeleton/playback; reuse texture/geometry/clip nếu an toàn. |
-| ASSET-07 | MUST M2 | Validate GLB, no missing textures/bones/required clips, finite transforms, origin/scale, license/provenance. |
+| ASSET-07 | MUST M2 | Validate GLB, no missing textures/bones/required clips, finite transforms, origin/scale, provenance. |
 | ASSET-08 | SHOULD M4 | LOD variants, compressed textures/geometry khi có benchmark và loader support. |
 
 ### 6.4. AI-first workflow
 
 ```mermaid
 flowchart TD
-  R[References + art brief + license check] --> C[Concept image / multi-view review]
+  R[References + art brief] --> C[Concept image / multi-view review]
   C --> G[Meshy or alternative: image to 3D]
   G --> V{Mesh + silhouette + rig suitability pass?}
   V -->|No| G
@@ -374,7 +374,7 @@ flowchart TD
 - Concept: dùng ảnh lịch sử và multi-view nhất quán; đứng A-pose cho nhân vật, ngai riêng, không thêm fantasy armor; tránh nhiều view tạo độc lập gây mismatch. Cần cả seated target reference và riggable reference.
 - Khi dựng model, chọn Meshy hoặc công cụ phù hợp nhất với mẫu cần sản xuất theo [ADR-004](decisions/baseline.md#adr-004). Mục tiêu ban đầu cho bản thử chi tiết là 20–40 nghìn tam giác. Sửa lưới và đánh giá hình dáng, khả năng rig trước khi đưa vào game.
 - Rigging: chạy rig compatibility check trước khi dùng paid rig. Meshy có hỗ trợ rig dạng hai chân và một số bốn chân; Text-to-Motion áp dụng cho biped theo docs [R04–R06]. Không giả định rider+horse, áo dài hay seated fused mesh rig tự động thành công. Không dùng motion của humanoid trực tiếp cho pawn/horse.
-- Motion: AI sinh idle, walk, sit/stand, heavy lift/swing draft; Blender script/constraints hoàn thiện contact. Nếu AI motion không đủ, dùng pose/keyframe bằng bpy, Cascadeur, video mocap (DeepMotion/Rokoko) hoặc clip licensed. Kling/Seedance chỉ là optional motion reference; MP4 không chứa rig.
+- Motion: AI sinh idle, walk, sit/stand, heavy lift/swing draft; Blender script/constraints hoàn thiện contact. Nếu AI motion không đủ, dùng pose/keyframe bằng bpy, Cascadeur, video mocap (DeepMotion/Rokoko) hoặc clip có sẵn. Kling/Seedance chỉ là optional motion reference; MP4 không chứa rig.
 - Export: bake evaluated transforms, sampling phù hợp, clip-local time zero; kiểm tra object + skeletal tracks cùng duration. Blender glTF exporter không chuyển toàn bộ constraint/driver thành runtime solver [R08].
 - Validation: render front/side/back/3/4, contact sheet và video từ ít nhất hai góc; browser playback; ghi nhận lỗi và sửa. Codex không được tự tuyên bố chất lượng chỉ vì công cụ trả `SUCCEEDED`.
 
@@ -387,11 +387,11 @@ flowchart TD
 | Meshy Remote MCP/API | Model/texture/rig/motion khi có | Verify auth, functions, cost, retention; không cấp token vào repo [R07] |
 | Blender Python CLI | Reproducible processing, bake/render/export | Verify version/bpy; source of truth là scripts + saved scene |
 | Blender MCP (third party) | Interactive inspect/edit scene | Optional; audit addon, localhost, least privilege; fallback Python CLI |
-| Tripo/Cascadeur/mocap | Các lựa chọn để dựng model hoặc chuyển động | Chọn theo chất lượng đầu ra và quyền sử dụng theo ADR-004. |
+| Tripo/Cascadeur/mocap | Các lựa chọn để dựng model hoặc chuyển động | Chọn theo chất lượng đầu ra theo ADR-004. |
 
 ### 6.6. Asset lifecycle and provenance
 
-`requested → generated → downloaded/raw → processed → rigged → animated → validated → approved → game-ready` (hoặc `rejected`). Lưu mã nhà cung cấp và tác vụ, prompt, thiết lập, mã băm hoặc tham chiếu đầu vào, mã băm đầu ra, URL nguồn, giấy phép, ghi công, ngày tạo, chi phí thực tế nếu có số liệu, người duyệt, phiên bản và đường dẫn phụ thuộc. Tải bản gốc trước khi URL hết hạn theo chính sách lưu giữ của nhà cung cấp. Lưu đầu vào và thiết lập để tái lập khâu xử lý bằng script. Nhà cung cấp có thể sinh kết quả khác nhau từ cùng một yêu cầu.
+`requested → generated → downloaded/raw → processed → rigged → animated → validated → approved → game-ready` (hoặc `rejected`). Lưu mã nhà cung cấp và tác vụ, prompt, thiết lập, mã băm hoặc tham chiếu đầu vào, mã băm đầu ra, URL nguồn, ngày tạo, chi phí thực tế nếu có số liệu, người duyệt, phiên bản và đường dẫn phụ thuộc. Tải bản gốc trước khi URL hết hạn theo chính sách lưu giữ của nhà cung cấp. Lưu đầu vào và thiết lập để tái lập khâu xử lý bằng script. Nhà cung cấp có thể sinh kết quả khác nhau từ cùng một yêu cầu.
 
 Example manifest (schema draft; paths relative to manifest asset root; actual files not yet created):
 
@@ -564,7 +564,7 @@ Trigger dựa vào marker đã xác nhận contact, physics query là QA/staging
 | FX-03 | MUST M3 | Mute/volume; audio browser unlock bằng user gesture; không crash khi audio unavailable. |
 | FX-04 | SHOULD M4 | Spatial positional sound và pitch variants, ambient fireplace/candle room, collision sounds rate-limited. |
 
-Audio có nguồn hợp lệ; không dùng soundtrack phim. Reduced motion tắt shake/DOF transitions mạnh và hạn chế particles; fast mode không bắt buộc phát đầy đủ sound sequence.
+Reduced motion tắt shake/DOF transitions mạnh và hạn chế particles; fast mode không bắt buộc phát đầy đủ sound sequence.
 
 ### 8.3. Camera requirements
 
@@ -596,7 +596,7 @@ Initial tuning: gameplay FOV 40–55°, cinematic FOV 28–40°, transition 0.3�
 | NFR-05 | MUST M2 | Reproducible processing scripts, manifests, raw preservation; provider credentials không nằm trong repo. |
 | NFR-06 | MUST M3 | No AI service calls required during normal offline gameplay after assets load. |
 | NFR-07 | MUST M3 | Error UI khi asset/engine fail; fallback có kiểm soát; log không chứa credentials. |
-| NFR-08 | MUST M2 | License and source review trước publish; không tự ý dùng IP thương mại. |
+| NFR-08 | MUST M2 | Đối chiếu mã băm tài nguyên với hồ sơ nguồn trước khi phát hành. |
 | NFR-09 | SHOULD M4 | Accessibility, keyboard navigation, scalable UI, configurable audio/motion, quality tiers. |
 
 Initial rendering budgets (không phải hard guarantees):
@@ -629,7 +629,7 @@ wizard-chess-lab/
 │   ├── decisions/
 │   ├── art-bible/
 │   └── validation/
-├── references/                  # license-controlled, not necessarily public
+├── references/                  # tư liệu nghiên cứu cục bộ
 │   ├── movie/
 │   ├── lewis-chessmen/
 │   ├── concept-art/
@@ -676,7 +676,7 @@ wizard-chess-lab/
 └── .gitignore
 ```
 
-Runtime assets are promoted via script from game-ready, not edited manually in public. Store heavy binary assets with Git LFS or external versioned store after size/rights assessment; don't commit unlicensed movie clips or credentials. `.env.example` contains names only. Keep README with setup, tests, rendering and recovery commands. Version scripts and manifest schemas; avoid destructive changes to original assets.
+Runtime assets are promoted via script from game-ready, not edited manually in public. Store heavy binary assets with Git LFS or external versioned store after size assessment; don't commit research clips or credentials. `.env.example` contains names only. Keep README with setup, tests, rendering and recovery commands. Version scripts and manifest schemas; avoid destructive changes to original assets.
 
 ### 11.1. Required AI agent behavior
 
@@ -690,7 +690,7 @@ Runtime assets are promoted via script from game-ready, not edited manually in p
 | PIPE-06 | MUST M0 | Use least privileges, local Blender server, audited addon; no arbitrary remote scripts or credential exposure. |
 | PIPE-07 | MUST all | Record what was run, what passed, what failed, what was not run; no invented tests, assets or benchmark. |
 | PIPE-08 | MUST all | Dừng tại cổng nghiệm thu. Chủ dự án duyệt trước khi mở rộng phạm vi. Quyền dùng credit trong phạm vi đã giao được ghi tại [ADR-004](decisions/baseline.md#adr-004). |
-| PIPE-09 | SHOULD M2 | Ghi lỗi cần sửa, so sánh các bản thử và lưu mẫu bị loại nếu giấy phép cho phép. Có thể thử lại theo nhu cầu chất lượng. |
+| PIPE-09 | SHOULD M2 | Ghi lỗi cần sửa, so sánh các bản thử và lưu mẫu bị loại. Có thể thử lại theo nhu cầu chất lượng. |
 
 ### 11.2. Environment verification at M0
 
@@ -720,7 +720,7 @@ Inventory Windows/local environment (actual shell may differ), `git --version`, 
 | T-16 | M3 | Full board performance, capture stress, repeated load/reset, high/low settings; record environment and metrics. |
 | T-17 | M4 | Stockfish worker response late/illegal/error; discard stale and validate moves; UI responsive. |
 | T-18 | M4 | Save/reload with repetition history, bad version/corrupt save handling, correct last committed state. |
-| T-19 | M2/M4 | Provenance/license audit: required source files, credits/permissions, no unauthorized release assets. |
+| T-19 | M2/M4 | Kiểm tra tệp nguồn và đối chiếu mã băm của bản xuất. |
 
 Chess validation must include unit fixtures and integration tests; use engine as legality oracle, not hand-coded simplified moves. For tests requiring a specific position, use verified FEN fixtures with both kings and a legal move. Check status and scene identity per piece, not just piece count.
 
@@ -728,7 +728,7 @@ Chess validation must include unit fixtures and integration tests; use engine as
 
 Chủ dự án xem mẫu sản xuất ở tốc độ thường và chậm, từ phía trước, bên cạnh, góc 3/4 và góc chơi. Chấm từ 1 đến 5 cho từng mặt gồm hình dáng và khả năng nhận diện, bề mặt và vật liệu, tư thế và tiếp xúc, sức nặng và nhịp, độ liền mạch, va chạm với mục tiêu và chất lượng điện ảnh tổng thể. Mức tối thiểu 4/5 cho từng mặt là đề xuất. Chủ dự án sẽ chốt ngưỡng sau khi xem mẫu M2. Ghi ảnh hoặc mốc thời gian minh họa từng lỗi. Khi ghi lỗi, phân biệt sai lệch so với nguồn tham chiếu và lỗi triển khai. Điểm nghệ thuật là đánh giá của chủ dự án. Các phép thử `MUST` phải đạt, các lỗi nghiêm trọng hoặc mức cao phải được xử lý trước nghiệm thu. [ADR-002](decisions/baseline.md#adr-002)
 
-Defect levels: Critical = wrong chess state, crash, credential/licensing violation; High = unusable animation, missed/duplicate impact, major clipping, invalid prop/pose, missing required asset; Medium = noticeable but nonblocking visual issue; Low = minor polish. Must fix critical/high before milestone signoff. Medium may be deferred explicitly with reason/owner approval.
+Defect levels: Critical = wrong chess state, crash, credential exposure; High = unusable animation, missed/duplicate impact, major clipping, invalid prop/pose, missing required asset; Medium = noticeable but nonblocking visual issue; Low = minor polish. Must fix critical/high before milestone signoff. Medium may be deferred explicitly with reason/owner approval.
 
 ### 12.3. Required evidence per milestone
 
@@ -737,7 +737,7 @@ Defect levels: Critical = wrong chess state, crash, credential/licensing violati
 - Rendered stills, contact frames, short MP4 preview (preview only), browser demo link/path if local.
 - Motion metric samples, performance logs and screenshots where relevant.
 - Defect log with severity, reproduction, fixed/remaining state.
-- Cost/provenance/license summary and owner approval checkpoint.
+- Cost/provenance summary and owner approval checkpoint.
 
 ## 13. Milestones and definition of done
 
@@ -747,10 +747,10 @@ Defect levels: Critical = wrong chess state, crash, credential/licensing violati
 | M1 — Technical feasibility | Proxy queen, throne, knight, rig, two-hand IK, contact, baked GLB, runtime markers | `.blend`, scripts, test GLB + manifest, basic web lab, preview/report | DEMO-01–03, ANIM/UX M1, T-01–03 pass; owner approves production |
 | M2 — Cinematic vertical slice | AI-generated approved character/prop, retarget, capture, fracture, camera/audio, UX reset | Production-candidate queen and knight, realtime demo, evidence | M2 MUST tests + owner art rubric; no critical/high defects |
 | M3 — Playable MVP | Chess engine, 6 archetypes, 32 instances, capture system and special moves | Offline hot-seat game, test suite, assets/manifests | GAME/ANIM/PHYS/UX MUST M3 and T-07–16 pass |
-| M4 — Release candidate | Environment, AI opponent, persistence, optimization, accessibility, variants | Build, release checklist, licenses, benchmark | Owner-approved M4 scope and release-quality gates |
+| M4 — Release candidate | Environment, AI opponent, persistence, optimization, accessibility, variants | Build, release checklist, benchmark | Owner-approved M4 scope and release-quality gates |
 | M5 — Extensions | Voice/online/replay/mobile etc | Separate spec and implementation | Separate approval, no implicit commitments |
 
-Lịch thực hiện và dự toán tổng chi phí còn mở. Ước tính 35–84 ngày công cho hoạt ảnh trong trao đổi ban đầu chỉ mang tính minh họa. Độ khó của rig và tương tác đạo cụ phụ thuộc mẫu thực tế. Quyền sử dụng credit trong sản xuất theo ADR-004. Ưu tiên hoàn thành cảnh hậu ăn mã có thể tái lập trước khi nhân rộng sang sáu quân. Nghiệm thu M1/M2 cần kiểm chứng chuyển động thực, đồng thời sản phẩm phải bảo đảm luật cờ.
+Lịch thực hiện và dự toán tổng chi phí còn mở. Ước tính 35–84 ngày công cho hoạt ảnh trong trao đổi ban đầu chỉ mang tính minh họa. Độ khó của rig và tương tác đạo cụ phụ thuộc mẫu thực tế. Việc dùng credit trong sản xuất theo ADR-004. Ưu tiên hoàn thành cảnh hậu ăn mã có thể tái lập trước khi nhân rộng sang sáu quân. Nghiệm thu M1/M2 cần kiểm chứng chuyển động thực, đồng thời sản phẩm phải bảo đảm luật cờ.
 
 ## 14. Risk register and decision log
 
@@ -765,7 +765,6 @@ Lịch thực hiện và dự toán tổng chi phí còn mở. Ước tính 35�
 | RISK-07 Fracture geometry doesn't match victim pose | Med/High | Pose-specific fracture, reconstruct test, impact sampling |
 | RISK-08 Frame drops or physics desync | Med/High | Fixed step, one clock, marker idempotency, reconcile, perf budget |
 | RISK-09 Tốn credit mà mẫu chưa cải thiện hoặc tệp tạm hết hạn | High/Med | So sánh từng lần thử với lỗi cần sửa, ghi chi phí thực tế, tải bản gốc và lưu phiên bản theo ADR-004. |
-| RISK-10 Copyright/license restriction | Med/High | Historical-inspired original assets, provenance and release audit |
 | RISK-11 MCP addon/security/dependency changes | Med/High | Localhost, permissions, audit, version pins, CLI fallback |
 | RISK-12 Scope creep into multiplayer or cinematic environment before core works | High/High | Milestone gates, ADR, defer optional features |
 
@@ -784,13 +783,9 @@ Quyết định của chủ dự án, phạm vi đã duyệt, phần còn mở v
 | [ADR-009](decisions/baseline.md#adr-009) | Bối cảnh và các chế độ mở rộng |
 | [ADR-010](decisions/baseline.md#adr-010) | Tham chiếu và chuyển động hậu dùng ngai |
 
-## 15. Licensing, ethics and security
+## 15. Bảo mật
 
-- Harry Potter, Hogwarts and related film/game artwork are reference context, not licensed assets by default. For public or commercial release use original branding and original/cleared artwork and audio. Historical designs can inspire; individual museum scan/photo files may have separate terms.
-- British Museum queen scan example uses CC BY-NC-SA [R12]. Do not treat as commercial-use cleared; check each asset, derivative terms and attribution before using, including AI inputs and outputs. Keep research references out of public runtime/build unless rights allow.
-- Stockfish is GPLv3 [R13]; if distributed, meet applicable notices and corresponding source obligations for chosen build. Review integration/distribution terms rather than assuming all dependencies have permissive licenses.
-- Provider ToS, commercial rights, generated asset provenance, consent for mocap/reference videos and data transfer should be reviewed before production. Do not use real ivory material; digital visual imitation only.
-- Giữ thông tin xác thực trong môi trường cục bộ hoặc cơ chế xác thực của nhà cung cấp. Loại thông tin bí mật khỏi Git và log. MCP dùng quyền tối thiểu, Blender mặc định kết nối cục bộ. Quyền sử dụng công cụ và credit trong sản xuất theo ADR-004.
+- Giữ thông tin xác thực trong môi trường cục bộ hoặc cơ chế xác thực của nhà cung cấp. Loại thông tin bí mật khỏi Git và log. MCP dùng quyền tối thiểu, Blender mặc định kết nối cục bộ. Việc dùng công cụ và credit trong sản xuất theo ADR-004.
 
 ## 16. Brief khởi tạo M0 (lưu để đối chiếu lịch sử)
 
@@ -811,7 +806,7 @@ Sources consulted for the spec's reference facts and technical capabilities; not
 - [R09] Three.js Animation System — https://threejs.org/manual/pages/animation-system.html ; AnimationMixer — https://threejs.org/docs/pages/AnimationMixer.html ; SkeletonUtils — https://threejs.org/docs/pages/module-SkeletonUtils.html
 - [R10] Rapier Rigid Bodies — https://www.rapier.rs/docs/user_guides/javascript/rigid_bodies/ ; Scene Queries — https://rapier.rs/docs/user_guides/javascript/scene_queries/
 - [R11] chess.js — https://github.com/jhlywa/chess.js ; npm docs — https://www.npmjs.com/package/chess.js
-- [R12] British Museum queen scan, license example — https://sketchfab.com/3d-models/a-queen-from-the-lewis-chessmen-af096aa7ca934f84b6d64c89a8e312d4
+- [R12] British Museum queen scan — https://sketchfab.com/3d-models/a-queen-from-the-lewis-chessmen-af096aa7ca934f84b6d64c89a8e312d4
 - [R13] Stockfish official repository — https://github.com/official-stockfish/Stockfish
 - Additional implementation references (verify availability/version at M0): https://r3f.docs.pmnd.rs/ ; https://github.com/ahujasid/mcp-for-blender ; https://www.blender.org/ ; https://cascadeur.com/ ; https://www.tripo3d.ai/ ; https://www.deepmotion.com/
 

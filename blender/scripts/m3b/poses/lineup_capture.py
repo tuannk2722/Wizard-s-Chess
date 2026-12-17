@@ -10,6 +10,10 @@ def digest(path):
     with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 for name,version in sources.items():
     src=out.parent/('m3b-'+version)/(name+'.blend') if version!='rest' else out.parent/'m3b/rest/pawn_body.blend'
+    if name == 'pawn':
+        repaired = out.parent / 'm3b-pawn/pawn_body.blend'
+        if repaired.exists():
+            src = repaired
     record=dict(file=src.relative_to(out.parent).as_posix(),before=digest(src),parts={})
     for ob in open_blend(src):
         v=world_vertices(ob)*1000

@@ -9,8 +9,6 @@ Chủ dự án yêu cầu dùng đúng hai scan, giữ màu ngà nâu của hậ
 | [A queen from the Lewis chessmen](https://sketchfab.com/3d-models/a-queen-from-the-lewis-chessmen-af096aa7ca934f84b6d64c89a8e312d4) | `1519c5c94de8d4a53726e5b9b426b7352198b098fb4a7713befa33610c758826` | Giữ scan đối chứng. Dựng một tượng hậu có khuôn mặt được phục hồi và áo chuông liên tục, cùng một ngai đặc có phù điêu. Bản chuyển động dùng hai mesh này trong suốt clip. |
 | [A knight from the Lewis chessmen](https://sketchfab.com/3d-models/a-knight-from-the-lewis-chessmen-4fc9d8d3be2d4284bcf64411891c1f2d) | `f8e9f737547de339f722e4de717185bff95661a445860eceae0b76499121d7e4` | Giữ ngựa và kỵ sĩ nguyên tư thế. Chia bản sao theo ô Voronoi, lấy mặt trong làm vật liệu đá mới lộ khi vỡ. |
 
-Giấy phép ghi trong cả hai GLB là **CC BY-NC-SA 4.0**. Các bản chuyển thể của hai scan trong lab dùng cùng giấy phép. Bộ ảnh sản xuất và các GLB chuyển thể được dựng cục bộ. Quyền phát hành hoặc thương mại hóa còn mở theo ADR-003. [Điều khoản giấy phép](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-
 ## Đối chiếu chuyển động
 
 Codex xem 50 mẫu trong trình phát Chrome, từ 54,8 đến 59,7 giây, cách nhau 0,1 giây, rồi xem cận vùng hậu và ngai. Các thời điểm là mốc trên trình phát. Sai số lấy mẫu ít nhất một khung của nguồn. [Clip chính thức, từ giây 55](https://www.youtube.com/watch?v=nwujZ8M_tDo&t=55s)

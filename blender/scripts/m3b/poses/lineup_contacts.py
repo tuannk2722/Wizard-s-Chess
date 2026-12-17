@@ -27,7 +27,8 @@ for n in 'pawn rook knight bishop king queen'.split():
                     p=tree.ray_cast((x,y,-1),(0,0,1))[0]
                     if p is not None:points.append(p.z)
             row[key]=dict(rays=len(points),base_02=sum(z<=.2 for z in points),min=min(points))
-        probe('pawn_body_01','pawn_body_02',[])
+        if 'pawn_body_02' in row:
+            probe('pawn_body_01','pawn_body_02',[])
     else:
         probe('figure','fabric',[])
         for side in 'LR':

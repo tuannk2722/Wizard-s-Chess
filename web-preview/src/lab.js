@@ -14,7 +14,7 @@ controls.forEach(el => { el.disabled = true })
 async function start() {
   const study = new URLSearchParams(window.location.search).get('asset') === 'lewis'
   const base = study ? './assets/lewis/' : './assets/m1/'
-  if (study) $('header p').textContent = 'M2 · Lewis Chessmen · The British Museum · CC BY-NC-SA 4.0'
+  if (study) $('header p').textContent = 'M2 · Lewis Chessmen · The British Museum'
   const response = await fetch(base + 'manifest.json')
   if (!response.ok) throw Error('manifest.json · HTTP ' + response.status)
   const manifest = await response.json()

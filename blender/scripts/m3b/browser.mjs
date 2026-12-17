@@ -51,7 +51,7 @@ try {
     const pose = process.argv.includes('--poses') ? name : null
     const props = process.argv.includes('--props') ? name : null
     const throne = process.argv.includes('--thrones') ? name : null
-    const actual = await page.evaluate(async ({ figure, waist, arms, mantle, saddle, shields, throne, props, pose, parts }) => {
+    const actual = await page.evaluate(async ({ pawn, figure, waist, arms, mantle, saddle, shields, throne, props, pose, parts }) => {
       const T = await import('three')
       const {GLTFLoader} = await import('/examples/jsm/loaders/GLTFLoader.js')
       const loader = new GLTFLoader()
@@ -130,6 +130,22 @@ try {
         camera.updateProjectionMatrix()
         light.position.set(3,4,2)
       }
+      if (pawn) {
+        camera.zoom = size / .035
+        camera.updateProjectionMatrix()
+        light.position.set(-2,3,4)
+        const views = [[0,.03,.1],[.1,.03,0],[0,.03,-.1],[0,-.1,0],[.065,.064,.1]]
+        const sheet = document.createElement('canvas')
+        sheet.width = 5*380
+        sheet.height = 380
+        for (const [i, position] of views.entries()) {
+          camera.position.set(...position)
+          camera.lookAt(0,.0295,0)
+          renderer.render(scene,camera)
+          sheet.getContext('2d').drawImage(renderer.domElement,i*380,0,380,380)
+        }
+        window.pawnSheet = sheet.toDataURL()
+      }
       renderer.render(scene,camera)
       const triangles = renderer.info.render.triangles
       let visible = triangles
@@ -169,8 +185,12 @@ try {
         visible = renderer.info.render.triangles
       }
       return {triangles, visible, ...(mantle && {morphs}), error:renderer.getContext().getError()}
-    }, {figure:name !== 'king_scabbard', waist, arms, mantle, saddle, shields, throne, props, pose, parts})
+    }, {pawn:name === 'pawn', figure:name !== 'king_scabbard', waist, arms, mantle, saddle, shields, throne, props, pose, parts})
     await page.screenshot({path:resolve(folder, name+'-browser.png')})
+    if (name === 'pawn') {
+      const sheet = await page.evaluate(() => window.pawnSheet)
+      await writeFile(resolve(folder,'pawn-views.png'), Buffer.from(sheet.split(',')[1],'base64'))
+    }
     await page.close()
     report[name] = {actual, errors, validator:check.issues, version:check.validatorVersion}
     console.log(name, actual, errors, check.issues)

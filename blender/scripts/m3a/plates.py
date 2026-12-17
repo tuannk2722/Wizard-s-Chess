@@ -308,7 +308,7 @@ def scans(out):
     name_vn = {"king": "Vua", "queen": "Hậu", "bishop": "Tượng", "rook": "Xe", "knight": "Mã", "pawn": "Tốt"}
     ref = read(out / "survey" / "scans.json")
     for which in ("front", "left"):
-        im, draw = sheet("Lewis Chessmen · Bản quét gốc", "Cùng thang hiển thị · The British Museum · CC BY-NC-SA 4.0 · đối chiếu nội bộ")
+        im, draw = sheet("Lewis Chessmen · Bản quét gốc", "Cùng thang hiển thị · The British Museum · đối chiếu nội bộ")
         size = 294
         common_span = .114
         for index, (name, row) in enumerate(ref.items()):

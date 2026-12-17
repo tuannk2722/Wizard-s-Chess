@@ -25,13 +25,13 @@ Chủ dự án chốt hướng mỹ thuật cho hậu và mã ở M2. Cả hai l
 
 **Tại cổng M2.** Chủ dự án xem mẫu thực từ nhiều góc, ở tốc độ thường và chậm. SPEC §12.2 đề xuất từng tiêu chí mỹ thuật đạt ít nhất 4/5. Chủ dự án sẽ quyết định ngưỡng điểm sau khi xem mẫu sản xuất M2. Hồ sơ M1 có phép đo chân trụ, hai tay, điểm chạm và tâm ô trên proxy. [Bảng ảnh tiếp xúc của proxy](../../validation/m1/contacts.jpg) · [Kết quả đo](../validation/M1.md)
 
-**Cập nhật cho lab nội bộ ngày 06/12/2026.** Chủ dự án yêu cầu dùng chính scan hậu trong bộ tham chiếu và GLB mã đã cung cấp, giữ màu ngà nâu gốc của hậu trong lab, kế thừa chuyển động M1 và so với đoạn phim 0:55–1:00. Mã là quân bị ăn trong cảnh này. Hai GLB do The British Museum cung cấp với giấy phép CC BY-NC-SA 4.0. Giữ bản đối chứng nguyên vẹn và ghi rõ thay đổi trên bản dùng cho hoạt ảnh. Quyết định phát hành theo ADR-003 còn mở. [Điều khoản CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+**Cập nhật cho lab nội bộ ngày 06/12/2026.** Chủ dự án yêu cầu dùng chính scan hậu trong bộ tham chiếu và GLB mã đã cung cấp, giữ màu ngà nâu gốc của hậu trong lab, kế thừa chuyển động M1 và so với đoạn phim 0:55–1:00. Mã là quân bị ăn trong cảnh này. Hai GLB do The British Museum cung cấp. Giữ bản đối chứng nguyên vẹn và ghi rõ thay đổi trên bản dùng cho hoạt ảnh. Quyết định phát hành theo ADR-003 còn mở.
 
 <a id="adr-003"></a>
 
-## ADR-003 · Tên sản phẩm, phát hành và quyền sử dụng
+## ADR-003 · Tên sản phẩm và phát hành
 
-Chủ dự án xác nhận dùng `Wizard Chess Lab` làm tên nội bộ và để mở việc phát hành, thương mại hóa. Tên công khai, mục đích phát hành hoặc thương mại và quyền sử dụng tài nguyên khi phân phối cần được xác định trước khi phát hành. Hồ sơ nguồn gốc, giấy phép và yêu cầu ghi công của từng tài nguyên thuộc SPEC §6.6 và §15. [Giao diện lab](../../web-preview/lab.html) · [Yêu cầu về phát hành](../SPEC.md)
+Chủ dự án xác nhận dùng `Wizard Chess Lab` làm tên nội bộ và để mở việc phát hành, thương mại hóa. Hồ sơ kỹ thuật của từng tài nguyên theo SPEC §6.6. [Giao diện lab](../../web-preview/lab.html) · [Yêu cầu về phát hành](../SPEC.md)
 
 <a id="adr-004"></a>
 
@@ -39,7 +39,7 @@ Chủ dự án xác nhận dùng `Wizard Chess Lab` làm tên nội bộ và đ�
 
 **Đã kiểm chứng.** Hình học, chuyển động và vật liệu của proxy do script Blender cục bộ tạo. Meshy là nhà cung cấp được đề xuất tại M0. Manifest ghi `credits: 0`. Báo cáo M0 và M1 ghi nhận chi phí nhà cung cấp bằng 0. [Script dựng proxy](../../blender/scripts/m1_proxy.py) · [Manifest đã xuất](../../assets/lab/m1/manifest.json) · [Kiểm toán M0](../validation/M0.md)
 
-**Quyết định của chủ dự án cho sản xuất.** Codex được chọn Blender, Meshy qua MCP hoặc công cụ khác theo chất lượng đầu ra trong phạm vi công việc được giao. Chủ dự án cho phép dùng credit và thử lại theo nhu cầu, không đặt trần và không cần xin duyệt từng lượt, kể cả kiểm tra tương thích. Ghi nguồn gốc, quyền sử dụng, tác vụ, bản xuất và chi phí thực tế có thể xác định vào hồ sơ sản xuất. Việc nghiệm thu tài nguyên và mở milestone vẫn thuộc chủ dự án. [Quy trình tài nguyên trong SPEC §6](../SPEC.md)
+**Quyết định của chủ dự án cho sản xuất.** Codex được chọn Blender, Meshy qua MCP hoặc công cụ khác theo chất lượng đầu ra trong phạm vi công việc được giao. Chủ dự án cho phép dùng credit và thử lại theo nhu cầu, không đặt trần và không cần xin duyệt từng lượt, kể cả kiểm tra tương thích. Ghi nguồn gốc, tác vụ, bản xuất và chi phí thực tế có thể xác định vào hồ sơ sản xuất. Việc nghiệm thu tài nguyên và mở milestone vẫn thuộc chủ dự án. [Quy trình tài nguyên trong SPEC §6](../SPEC.md)
 
 **Kiểm tra kết nối ngày 05/12/2026.** Meshy trả lời truy vấn chỉ đọc `get_balance`. Blender MCP có mặt trong phiên, nhưng `get_addon_status` báo chưa kết nối được `localhost:9876`. Blender CLI 4.5.9 đã có bằng chứng xuất GLB tại M1. Lần rà soát ADR chỉ kiểm tra kết nối, chưa thử tạo model hoặc rig qua MCP.
 

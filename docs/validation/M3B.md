@@ -2,7 +2,7 @@
 
 ## Phạm vi và bàn giao
 
-Chủ dự án duyệt kế hoạch M3A qua yêu cầu trực tiếp. Phạm vi tới lần duyệt hình đầu tiên gồm 20 bản rest theo tỷ lệ đã duyệt, một chân Hậu và đoạn miệng bao Vua trong scene cờ. Căn cứ SPEC §6.3, §6.6, §11–12 và PIPE-03/07/08. Codex thiết kế, triển khai, QA và tự rà soát. Chủ dự án quyết định duyệt hình. Không dùng credit dịch vụ tạo tài nguyên, không tái tạo asset, giữ nguyên nguồn và quyền sử dụng.
+Chủ dự án duyệt kế hoạch M3A qua yêu cầu trực tiếp. Phạm vi tới lần duyệt hình đầu tiên gồm 20 bản rest theo tỷ lệ đã duyệt, một chân Hậu và đoạn miệng bao Vua trong scene cờ. Căn cứ SPEC §6.3, §6.6, §11–12 và PIPE-03/07/08. Codex thiết kế, triển khai, QA và tự rà soát. Chủ dự án quyết định duyệt hình. Không dùng credit dịch vụ tạo tài nguyên, không tái tạo asset, giữ nguyên nguồn.
 
 ## Bằng chứng
 

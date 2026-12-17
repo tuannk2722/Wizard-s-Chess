@@ -27,4 +27,4 @@ body:
     id: dependencies
     attributes:
       label: Phụ thuộc và quyết định đang chờ
-      description: Liên kết issue, ADR, tài nguyên nguồn, quyền sử dụng và ngân sách nếu có.
+      description: Liên kết issue, ADR, tài nguyên nguồn và ngân sách nếu có.

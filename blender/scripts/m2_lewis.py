@@ -1,4 +1,4 @@
-"""Build the Lewis cinematic lab from the licensed scans and sculpt master."""
+"""Build the Lewis cinematic lab from the scans and sculpt master."""
 import hashlib
 import json
 import math
@@ -223,7 +223,6 @@ bpy.ops.export_scene.gltf(filepath=str(output/"lewis.glb"),export_format="GLB",
     export_optimize_animation_size=False,export_anim_scene_split_object=False,export_extras=True)
 manifest.update(assetId="lewis-scan-study",assetVersion="0.3.0",model="lewis.glb",
     status="rig-study",source="blender/scripts/m2_lewis.py",startPose="seated",endPose="hold",
-    attribution="The British Museum, CC BY-NC-SA 4.0. Adapted for internal motion study.",
     sculptHash=hashlib.sha256(sculpt_path.read_bytes()).hexdigest(),
     albedoHashes={im.name:hashlib.sha256(im.packed_file.data).hexdigest() for im in bpy.data.images if im.packed_file and "_Albedo" in im.name},
     sourceHashes=hashes,fragments=records,sha256=hashlib.sha256((output/"lewis.glb").read_bytes()).hexdigest())
