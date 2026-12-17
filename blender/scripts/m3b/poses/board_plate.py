@@ -1,4 +1,4 @@
-﻿"""Quantify both castle-side knight orientations. Draw the three diagnostic boards."""
+"""Quantify both castle-side knight orientations. Draw the three diagnostic boards."""
 import numpy as np,json,sys
 from pathlib import Path
 from PIL import Image,ImageFont,ImageDraw
@@ -26,9 +26,16 @@ def text(x,y,t,size=29,color='#f6eddf',bold=False):
     draw.text((x,y),t,font=font,fill=color)
 text(36,24,'R12    /    Sáu mẫu quân trên bàn 8 × 8',45,bold=True)
 text(36,89,'Cùng kích thước quân. Mỗi bàn được căn vừa khung. Hàng dưới so hai Mã đối diện ở hai ô liền nhau theo cùng tỷ lệ.',27)
-for i,(k,title,caption) in enumerate([('60','60 mm   •   Mã thẳng','Hai Mã giao nhau khi đứng đối diện.'),('60-45','60 mm   •   Mã chéo 45°','Mã còn cách mép ô ít nhất 3,07 mm.'),('72','72 mm   •   Mã thẳng','Còn ít nhất 1,73 mm khi xoay tại tâm.')]):
+edge60 = min(rows[0])
+edge45 = min(rows[45])
+edge72 = fit['opening']['72']['all_yaw_edge']['n']
+face60 = fit['horse']['60']['face']
+cap60 = 'Hai Mã giao nhau khi đứng đối diện.' if face60 else f'Hai Mã tách nhau, còn cách mép ô {edge60:.2f} mm.'.replace('.', ',', 1)
+cap45 = f'Mã còn cách mép ô ít nhất {edge45:.2f} mm.'.replace('.', ',', 1)
+cap72 = f'Còn ít nhất {edge72:.2f} mm khi xoay tại tâm.'.replace('.', ',', 1)
+for i,(k,title,caption) in enumerate([('60','60 mm   •   Mã thẳng',cap60),('60-45','60 mm   •   Mã chéo 45°',cap45),('72','72 mm   •   Mã thẳng',cap72)]):
     x=32+i*720
-    col='#f6a37d' if not i else '#8cdac8'
+    col='#f6a37d' if (not i and face60) else '#8cdac8'
     text(x,161,title,35,col,True)
     im.paste(Image.open(out/('top-'+k+'.png')).resize((686,686),Image.Resampling.LANCZOS),(x,222))
     text(x,934,caption,27,col)

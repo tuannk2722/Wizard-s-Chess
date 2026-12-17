@@ -1,16 +1,15 @@
-﻿# R12 — Kiểm tra kích thước bàn trước retopology
+# R12 — Kiểm tra kích thước bàn trước retopology
 
-Theo yêu cầu chủ dự án, SPEC §6.3, §6.6, §11–12. Codex thực hiện, QA, xem ảnh và tự rà soát trên feat/r12-board-fit từ e623e95. Chủ dự án chưa chốt cỡ ô. Chỉ thử tĩnh, không tạo tài nguyên bàn sản xuất, không thay đổi R12 hoặc runtime. Không dùng credit. Chưa review độc lập, chưa mở PR.
+Theo yêu cầu chủ dự án, SPEC §6.3, §6.6, §11–12. Codex thực hiện, QA, xem ảnh và tự rà soát trên feat/r12-board-fit từ e623e95. **Cập nhật ngày 17/12/2026:** Chủ dự án chốt bàn cờ **`60 mm`** và duyệt mẫu quân **Mã rút gọn thân ngựa xuống `55,00 mm`** (đã đồng bộ lại số đo, BVH, ảnh đối chiếu và `player.html`). Không tạo tài nguyên bàn sản xuất, không dùng credit.
 
 ## Kết luận
 
-M1 (assets/lab/m1/manifest.json) và M2 (blender/scripts/m2_lewis.py) dùng 0,06 m. Mỗi quân đặt tâm hộp bao XY ở tâm ô như R12. Bàn 60 mm xếp đủ 32 quân. Giữa 496 cặp, cận dưới khoảng cách hai hộp bao là 10,606 mm. Mã dài 68,354 mm vượt mỗi mép 4,177 mm, kể cả ra ngoài vùng chơi ở hàng biên. Chân ngựa vẫn trên bàn. Cần xét viền riêng nếu có gờ cao.
+M1 (assets/lab/m1/manifest.json) và M2 (blender/scripts/m2_lewis.py) dùng 0,06 m. Mỗi quân đặt tâm hộp bao XY ở tâm ô như R12. Bàn 60 mm xếp đủ 32 quân. Giữa 496 cặp, cận dưới khoảng cách hai hộp bao là 10,606 mm. Sau khi rút gọn thân ngựa từ 68,354 mm xuống **55,00 mm**, toàn bộ 6 quân đều lọt hoàn toàn trong ô 60 mm và không cần xoay chéo khi nghỉ.
 
-Ở hướng thẳng và ngược trục, tổng hai nửa chiều rộng hoặc chiều sâu mọi cặp khác loại đều nhỏ hơn 60 mm. Chỉ hai Mã cùng cột ở hai ô liền kề cần kiểm tra hình học bổ sung. BVH trên ngựa đủ chi tiết cho thấy giao ở 60 mm cả ba hướng đối đầu, nối đuôi và quay lưng. 67 mm còn giao đối đầu, 68 mm không giao trong ba mẫu nhưng vẫn vượt ô. Các lớp khác của Mã không tới vùng chồng hộp ở những hướng đó. Xem fit.json, đơn vị mm, kết quả hit chứa số cặp tam giác và hộp bao tam giác bên thứ nhất. Không suy diễn số cặp thành độ xuyên.
+Ở hướng thẳng và ngược trục, tổng hai nửa chiều rộng hoặc chiều sâu mọi cặp đều nhỏ hơn 60 mm (kể cả cặp `nn` = 54,999 mm). Kiểm tra BVH trên hai Mã đứng sát nhau theo cả ba hướng đối đầu (`face`), nối đuôi (`parallel`) và quay lưng (`rear`) ở 60 mm đều cho **`0` giao nhau**. Xem `fit.json` và `yaw.json` (đơn vị mm).
 
-- Ô 60 mm, vùng chơi 480 mm. Giữ Mã ở ±45° khi nghỉ, hướng vào giữa bàn ở khai cuộc. Đo trên toàn bộ đỉnh R12, khoảng từ Mã tới biên ô nhỏ nhất 3,073 mm theo yaw.json. Năm mẫu khác giữ thẳng. Không đảm bảo lúc xoay về hướng thẳng.
-- Ô 70 mm, vùng chơi 560 mm. Bán kính bao cực đại của sáu mẫu R12 là 34,266 mm. Mọi góc xoay quanh tâm còn tối thiểu 0,734 mm tới mép ô.
-- Ô 72 mm, vùng chơi 576 mm. Dư 1,734 mm mỗi bên khi xoay, 1,823 mm khi Mã thẳng. Đề xuất nếu muốn tự do đổi hướng và giữ kích thước quân. Không bao gồm viền, thay đổi dáng, nhấc quân, chuyển động qua ô hoặc hoạt cảnh.
+- **Ô 60 mm (đã chốt), vùng chơi 480 mm:** Khi đặt thẳng (`0°`), Mã còn cách mép ô tối thiểu **`2,500 mm`** ở trước/sau và `10,015 mm` ở hai bên; khi xoay bất kỳ góc nào quanh tâm vẫn còn dư tối thiểu **`2,311 mm`** tới mép ô (ở `±45°` là `6,645 mm`). Năm mẫu còn lại cũng lọt hẳn trong ô `60 mm` ngay cả khi xoay tròn quanh tâm (`all_yaw_edge` tối thiểu `0,209 mm` ở Xe).
+- Ô 70 mm (560 mm) và Ô 72 mm (576 mm): giữ trong bộ đối chiếu `player.html` để tham khảo thêm (ở 72 mm, Mã dư `8,500 mm` khi thẳng và `8,311 mm` khi xoay). Không bao gồm viền, thay đổi dáng, nhấc quân, chuyển động qua ô hoặc hoạt cảnh.
 
 ## Bằng chứng
 

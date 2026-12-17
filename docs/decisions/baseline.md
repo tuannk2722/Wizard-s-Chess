@@ -7,6 +7,7 @@ Mười mã ADR dưới đây được lập tại M0 theo [SPEC §14](../SPEC.m
 - Chủ dự án đã nghiệm thu M0 và proxy M1 phiên bản `0.2.1`. Proxy chứng minh đường truyền Blender → GLB → trình duyệt, tiếp xúc hai tay và va chạm ở cảnh hậu d6 ăn mã e5. [Hồ sơ M0](../validation/M0.md) · [Hồ sơ M1 và T-01–03](../validation/M1.md)
 - M2 đã tích hợp điều khiển phát lại và bỏ qua `UX-02`, cùng góc máy giao đấu `CAM-02`. Hai mươi lượt thử đo hành vi điều khiển trên proxy. Âm thanh, vật lý mảnh vỡ, kiểm tra nguồn gốc tài nguyên sản xuất và nghiệm thu mỹ thuật M2 còn chờ. [Bàn giao UX-02](../validation/M2-UX-02.md) · [Bàn giao CAM-02](../validation/M2-CAM-02.md)
 - Chủ dự án đã duyệt hiệu ứng bụi `FX-01` trên proxy. Thay đổi vào `main` qua commit merge `4ec77df`. [PR #5](https://github.com/tuannk2722/Wizard-s-Chess/pull/5)
+- Ngày 17/12/2026, chủ dự án chốt cỡ ô bàn cờ **`60 mm` (`0,06 m`)** và duyệt mẫu quân **Mã rút gọn thân ngựa xuống `55,00 mm`** (giữ nguyên vùng yên, bàn đạp, kỵ sĩ và vũ khí) để Mã đứng thẳng vừa trong ô `60 mm` không cần đặt chéo. Số liệu đã đồng bộ vào [hồ sơ M3B R12](../validation/M3B-R12.md) và [hồ sơ R12-board](../validation/M3B-R12-board.md).
 
 <a id="adr-001"></a>
 

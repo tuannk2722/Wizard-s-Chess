@@ -27,10 +27,60 @@ def horse(v):
     side=1.065+.085*ease((33-z)/10)*ease((z-12)/8)
     return np.c_[x*side,y*1.29+3.7*ease((y-6)/11),z*1.03]
 
+def shorten_horse_55mm(v, obj_name='horse', front_info=None, front_pull=8.85, rear_pull=4.50, neck_pitch_deg=7.5):
+    """Shorten horse and rear/front saddlecloth along Y (mm) from 68.35 mm to 55.00 mm.
+
+    Keeps the central rider/stirrup zone Y in [-10.5, +9.5] mm untouched.
+    """
+    if obj_name not in ('horse', 'seat'):
+        return v.copy(), front_info
+
+    out = v.astype(float, copy=True)
+    y = out[:, 1]
+    z = out[:, 2]
+
+    if rear_pull > 0.0:
+        t_croup = ease((y - 9.5) / (25.0 - 9.5))
+        t_tail = ease((y - 21.0) / (29.48 - 21.0))
+        out[:, 1] -= rear_pull * (0.62 * t_croup + 0.38 * t_tail)
+
+    if front_pull > 0.0:
+        if neck_pitch_deg > 0.0 and obj_name == 'horse':
+            pivot_y, pivot_z = -19.0, 30.0
+            w = ease((-y - 14.5) / 10.0) * ease((z - 22.0) / 14.0)
+            theta = np.radians(neck_pitch_deg) * w
+            dy_p = out[:, 1] - pivot_y
+            dz_p = out[:, 2] - pivot_z
+            cos_t, sin_t = np.cos(theta), np.sin(theta)
+            out[:, 1] = pivot_y + dy_p * cos_t + dz_p * sin_t
+            out[:, 2] = pivot_z - dy_p * sin_t + dz_p * cos_t
+
+        y_curr = out[:, 1]
+        if obj_name == 'horse':
+            current_min_y = float(y_curr.min())
+            remaining_pull = max(0.0, (-38.87 + front_pull) - current_min_y)
+            front_info = (current_min_y, remaining_pull)
+        else:
+            current_min_y, remaining_pull = front_info if front_info is not None else (-38.87, front_pull)
+
+        if remaining_pull > 0.0:
+            span = max(1.0, abs(current_min_y) - 10.5)
+            u = ease((-y_curr - 10.5) / span)
+            u2 = np.clip((-y_curr - 10.5) / span, 0.0, 1.0)
+            out[:, 1] += remaining_pull * (0.45 * u + 0.55 * (u2 ** 1.15))
+
+    if obj_name == 'horse':
+        z_min = float(out[:, 2].min())
+        if z_min < 0.0:
+            out[:, 2] -= z_min
+
+    return out, front_info
+
 def tack(out,publish):
     sys.path.insert(0,str(Path(__file__).parent.parent/'saddle'))
     from proportions import assets
     originals=dict(assets(out.parent/'m3b-r6d'))
+    front_info=None
     for key in ('horse','seat'):
         v,f=originals[key]
         a=horse(v)
@@ -38,6 +88,7 @@ def tack(out,publish):
         crest=ease((4-y)/6)*ease((y+10)/4)*ease((z-39)/5)
         y-=1.1*crest
         z-=2.17*crest
+        a,front_info=shorten_horse_55mm(a,key,front_info)
         publish(key,a,f,'R6d',v)
     knee,_=joints()
     boot=knee-KNEE*SCALE
