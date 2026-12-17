@@ -7,7 +7,7 @@ import { preview } from 'vite'
 
 const out = resolve(process.argv[2] || '../validation/latest/m1')
 await mkdir(out,{recursive:true})
-const reference = JSON.parse(await readFile('../validation/m1/blender-samples.json'))
+const reference = JSON.parse(await readFile('./tests/fixtures/blender-samples.json'))
 const manifest = JSON.parse(await readFile('../assets/lab/m1/manifest.json'))
 const pageErrors = []
 const server = await preview({preview:{host:'127.0.0.1',port:0}})

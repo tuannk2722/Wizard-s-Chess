@@ -29,7 +29,7 @@ Vai trò mô tả trách nhiệm và có thể kiêm nhiệm. Ví dụ, với ta
 | --- | --- |
 | Tài liệu, skill, biểu mẫu | Kiểm tra link tương đối, trường YAML/TOML và đọc lại từ góc nhìn người nhận task. Với workflow Actions, chạy `actionlint .github/workflows/foundation.yml` rồi kiểm tra lần chạy thật trên PR. |
 | Web hoặc GLB | Trong `web-preview/`, chạy `npm ci --ignore-scripts --no-fund`, `npm run build`, `npm run smoke` và `npm run smoke:m1`. Build chạy validator và promote GLB. Smoke kiểm tra render cùng lỗi 404 và ghi ảnh/video vào `validation/latest/`. |
-| Script hoặc scene Blender | Chạy Blender CLI theo [README](../README.md) vào thư mục scratch, so hash khi đầu ra phải giống nhau và kiểm tra GLB trong trình duyệt. Với proxy M1, chạy T-01–03 và đối chiếu tiếp xúc theo [kế hoạch M1](validation/M1-test-plan.md). |
+| Script hoặc scene Blender | Chạy Blender CLI theo [README](../README.md) vào thư mục scratch, so hash khi đầu ra phải giống nhau và kiểm tra GLB trong trình duyệt. Với proxy M1, chạy T-01–03 và đối chiếu tiếp xúc theo [kế hoạch M1](validation/Lab.md#m1). |
 
 Workflow `Foundation` chạy trên PR vào `main` và sau khi cập nhật `main`. Job dùng runner Ubuntu, Chrome, FFmpeg và Node đã ghim để kiểm tra fixture M0 và lab proxy. Trong tab Actions, chọn đúng run để tải ảnh/video trong vòng 7 ngày. Windows và Blender vẫn là môi trường kiểm tra authoring. Chủ dự án giữ quyền nghiệm thu chuyển động và mở milestone. QA đối chiếu nguồn gốc và chi phí thực tế trong hồ sơ bàn giao. Có thể dùng check này trong ruleset của `main` sau khi chủ repo quyết định chính sách merge; tệp workflow tự nó không bật ruleset.
 

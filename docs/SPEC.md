@@ -77,7 +77,7 @@ Trải nghiệm phải giữ hai giá trị đồng thời: **chơi cờ rõ rà
 - Phim tham chiếu: *Harry Potter and the Philosopher's Stone* (2001). Clip chính thức *Christmas Preparations at Hogwarts* cho thấy Harry và Ron chơi cờ trước kỳ nghỉ [R01]. Phân cảnh bộ cờ nhỏ được xác định là tại bàn Gryffindor trong Great Hall; bối cảnh common room là lựa chọn sáng tạo của dự án. (https://www.youtube.com/watch?v=nwujZ8M_tDo)
 - The Met xác nhận bộ cờ Lewis Chessmen được dùng trong phim; hành động đặc trưng là hậu rời ngai, nắm ngai và đánh vào mã [R02]. Thiết kế bộ cờ khổng lồ cuối phim không phải reference chính.
 - Lewis Chessmen là hiện vật điêu khắc trung cổ, có nhiều biến thể [R03]. Dùng hình dáng lịch sử làm nguồn thiết kế; không giả định có một bộ hình học duy nhất.
-- Chủ dự án đã cung cấp clip chính thức ở 0:55–1:00. Góc quay và phần bàn tay bị che giới hạn việc xác định quỹ đạo 3D, kích thước đạo cụ và nhịp chính xác của phim. Mẫu M2 dùng clip Blender dài 3,2 giây do dự án dựng theo nhịp tham chiếu. Hậu nắm tựa lưng bằng hai tay, quét theo chiều kim đồng hồ và giữ ngai sau cú đánh. [ADR-010](decisions/baseline.md#adr-010) · [Đối chiếu M1](validation/M1.md)
+- Chủ dự án đã cung cấp clip chính thức ở 0:55–1:00. Góc quay và phần bàn tay bị che giới hạn việc xác định quỹ đạo 3D, kích thước đạo cụ và nhịp chính xác của phim. Mẫu M2 dùng clip Blender dài 3,2 giây do dự án dựng theo nhịp tham chiếu. Hậu nắm tựa lưng bằng hai tay, quét theo chiều kim đồng hồ và giữ ngai sau cú đánh. [ADR-010](decisions/baseline.md#adr-010) · [Đối chiếu M1](validation/Lab.md#m1)
 - Cảnh mẫu được tái hiện bằng một fixture cờ hợp lệ riêng, không tuyên bố là vị trí toàn bàn cờ nguyên bản trong phim.
 
 ### 2.2. Yêu cầu mỹ thuật
@@ -612,7 +612,7 @@ Initial rendering budgets (không phải hard guarantees):
 | Authoring sampling | 30 FPS initial; interpolate runtime |
 | Physics | Fixed 60 Hz; capped substeps |
 | Render | 60 FPS / 16.67 ms nominal; track p50/p95 frame time and worst spikes |
-| Thiết bị đo | Xem cấu hình thực đo M0 trong [hồ sơ môi trường](validation/M0.md). Ngưỡng hỗ trợ chính thức chờ phép đo theo ADR-007/008. |
+| Thiết bị đo | Xem cấu hình thực đo M0 trong [hồ sơ môi trường](validation/Lab.md#m0). Ngưỡng hỗ trợ chính thức chờ phép đo theo ADR-007/008. |
 
 Chia sẻ hình học, texture và clip khi phù hợp. Mỗi quân di chuyển có bộ xương và trạng thái hoạt ảnh riêng. Chỉ sao chép vật liệu khi cần biến thể. Giãn tần suất cập nhật hoạt ảnh nghỉ theo LOD, tái sử dụng mảnh vỡ và hạt, nạp trước tài nguyên cần thiết và giải phóng khi hết tham chiếu. Cập nhật biến đổi trong vòng lặp kết xuất để tránh render lại giao diện React mỗi khung hình. Đo cặp hậu–mã ở M2, sau đó đo toàn bàn 32 quân ở M3. Phép đo bao gồm cảnh ăn quân, tải lại, đặt lại nhiều lần, bật/tắt hậu xử lý và cấu hình chất lượng thấp. Dùng kết quả để chốt dung lượng tải, bộ nhớ và ngưỡng chuyển LOD. [ADR-008](decisions/baseline.md#adr-008)
 
@@ -789,7 +789,7 @@ Quyết định của chủ dự án, phạm vi đã duyệt, phần còn mở v
 
 ## 16. Brief khởi tạo M0 (lưu để đối chiếu lịch sử)
 
-Brief ban đầu giới hạn M0 ở việc kiểm kê Git, Node, Blender, Python và MCP, dựng khung repository, lập ADR và kế hoạch thử M1. Nhóm thực hiện chạy smoke cục bộ miễn phí, ghi lệnh, kết quả, lỗi, phần chưa thử và bàn giao cho chủ dự án. M1 kế tiếp chứng minh tương tác hai tay với ngai, hoạt ảnh GLB đã bake, marker va chạm và phát lại trên trình duyệt. [Kết quả M0](validation/M0.md) · [Nghiệm thu M1](validation/M1.md)
+Brief ban đầu giới hạn M0 ở việc kiểm kê Git, Node, Blender, Python và MCP, dựng khung repository, lập ADR và kế hoạch thử M1. Nhóm thực hiện chạy smoke cục bộ miễn phí, ghi lệnh, kết quả, lỗi, phần chưa thử và bàn giao cho chủ dự án. M1 kế tiếp chứng minh tương tác hai tay với ngai, hoạt ảnh GLB đã bake, marker va chạm và phát lại trên trình duyệt. [Kết quả M0](validation/Lab.md#m0) · [Nghiệm thu M1](validation/Lab.md#m1)
 
 ## 17. Sources & reference verification
 

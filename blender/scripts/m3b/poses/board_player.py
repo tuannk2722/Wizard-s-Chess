@@ -40,14 +40,13 @@ def position(middle):
     return pos
 record={}
 for middle in [False,True]:
-    for pitch,diagonal in [(72,False),(60,False),(70,False),(60,True)]:
-        label=('play' if middle else 'open')+'-'+str(pitch)+('d' if diagonal else '')
-        clear()
-        s=pitch*.001
-        for i in range(8):
-            for j in range(8):
-                tile(i,j,(i-3.5)*s,(j-3.5)*s,s)
-        for cell,(n,sg) in position(middle).items():
-            add(n,(ord(cell[0])-97-3.5)*s,(int(cell[1])-4.5)*s,sg,diagonal)
-        record[label]={str(angle):view(s,angle,label) for angle in [60,72,44,90]}
-        (folder/'cameras.json').write_text(json.dumps(record,indent=2))
+    label='play-60' if middle else 'open-60'
+    clear()
+    s=.060
+    for i in range(8):
+        for j in range(8):
+            tile(i,j,(i-3.5)*s,(j-3.5)*s,s)
+    for cell,(n,sg) in position(middle).items():
+        add(n,(ord(cell[0])-97-3.5)*s,(int(cell[1])-4.5)*s,sg)
+    record[label]={str(angle):view(s,angle,label) for angle in [60,72,44,90]}
+(folder/'cameras.json').write_text(json.dumps(record,indent=2))

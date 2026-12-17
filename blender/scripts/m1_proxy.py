@@ -317,7 +317,7 @@ bpy.ops.export_scene.gltf(filepath=str(assets/"proxy.glb"),export_format="GLB",
     export_animation_mode="SCENE",export_frame_range=True,export_force_sampling=True,
     export_optimize_animation_size=False,export_anim_scene_split_object=False,
     export_current_frame=False)
-qa = out/"validation/m1"
+qa = out/"web-preview/tests/fixtures"
 qa.mkdir(parents=True,exist_ok=True)
 (qa/"blender-samples.json").write_text(json.dumps(samples,separators=(",",":")))
 manifest = dict(schemaVersion=1,assetId="queen-knight-proxy",assetVersion="0.2.1",

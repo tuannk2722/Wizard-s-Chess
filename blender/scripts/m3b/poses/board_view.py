@@ -5,7 +5,7 @@ from mathutils import Vector,Matrix
 out=Path(sys.argv[-1])
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'m3a'))
 from previews import configure_render
-bpy.ops.wm.open_mainfile(filepath=str(out.parent/'m3b-r12/preview.blend'),load_ui=False,use_scripts=False)
+bpy.ops.wm.open_mainfile(filepath=str(out.parent/'lineup/preview.blend'),load_ui=False,use_scripts=False)
 scene=configure_render()
 scene.display.shading.color_type='OBJECT'
 scene.display.shading.show_shadows=False

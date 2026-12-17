@@ -1,8 +1,10 @@
-"""Publish R12 contact sheets and measurements from native coordinates."""
+"""Publish M3B contact sheets and measurements from native coordinates."""
 from pathlib import Path
+from itertools import combinations
+from math import hypot
 from PIL import Image,ImageDraw,ImageFont
 import numpy as np,json,sys,hashlib
-from scipy.spatial import cKDTree
+source=Path(__file__).resolve().parents[4]/"assets/processed/m3b-final"
 out=Path(sys.argv[1])
 names='king queen bishop rook knight pawn'.split()
 titles=['Vua','Hậu','Tượng','Xe','Mã','Tốt']
@@ -14,53 +16,38 @@ def put(x,y,t,s,c='#eee5d0'):
 rows={}
 for j,n in enumerate(names):
     a=read(out/(n+'.json'))
-    assert a['before']==a['after']==sha(out.parent/a['file'])
+    assert a['before']==a['after']==sha(source/a['file'])
     p=a['parts']
     feet=[]
     sizes=[]
-    drift={}
     for k in p:
         v=np.load(out/'logs'/f'{n}-{k}.npz')['v']
         feet.append(v[v[:,2]<=.2,:2])
         sizes.append(v[:,:2])
-        base=out.parent/Path(a['file']).parent
-        if n=='king':base=out.parent/'m3b-r9e'
-        lib=base/'masters'/(k+'.npz')
-        if lib.exists():
-            ref=np.load(lib)['v'].astype(float)
-            x=v-v.mean(0,dtype=float)
-            ref-=ref.mean(0)
-            if len(ref)!=len(v):
-                drift[k]='TOPOLOGY_CHANGED'
-                continue
-            u,_,vt=np.linalg.svd(ref.T@x)
-            r=u@vt
-            assert np.linalg.det(r)>0
-            drift[k]=np.percentile(np.linalg.norm(ref@r-x,axis=1),[95,100]).tolist()
     lo=np.min([t['lo'] for t in p.values()],0)
     hi=np.max([t['hi'] for t in p.values()],0)
     center=(hi[:2]+lo[:2])/2
     diameter=2*max(np.linalg.norm(q-center,axis=1).max() for q in sizes)
-    row=rows[n]=dict(source=a['file'],sha256=a['before'],xyz=(hi-lo).tolist(),ground02=np.ptp(np.vstack(feet),axis=0).tolist(),turn_diameter=float(diameter),triangles=sum(t['triangles'] for t in p.values()),rigid_p95_max=drift)
-    if n!='pawn':
-        key=n+('_rider' if n=='knight' else '_body')
-        body=out.parent/('m3b-r4' if j<2 else 'm3b-r9c/masters')/(key+'.blend')
-        row['rest']=body.relative_to(out.parent).as_posix()
-        row['rest_sha']=sha(body)
-        raw=np.load(out.parent/'m3b-r4'/(key+'-figure.npz'))['v']
-        neu=np.load(out.parent/('m3b-r4' if j<2 else 'm3b-r9c')/(key+'-figure.npz'))['v']
-        if (out/'logs'/(n+'-rest.npy')).exists():
-            neu=np.load(out/'logs'/(n+'-rest.npy'))
-            row['rest_height']=float(np.ptp(neu[:,2]))
-            raw=raw*(.82 if n=='knight' else 1.)
-        q=raw[raw[:,2]>.82*raw[:,2].max()][::5]
-        row['head_R4_p95']=float(np.percentile(cKDTree(neu).query(q)[0],95))
-    print(n,np.round(hi-lo,2),np.round(row['ground02'],2),round(diameter,2),row.get('head_R4_p95'),drift,flush=True)
+    row=rows[n]=dict(source=a['file'],sha256=a['before'],xyz=(hi-lo).tolist(),ground02=np.ptp(np.vstack(feet),axis=0).tolist(),turn_diameter=float(diameter),triangles=sum(t['triangles'] for t in p.values()),shift_mm=a['shift_mm'],centered_sha256=a['centered_sha256'],error_mm=a['error_mm'])
+    assert diameter < 60 and abs(lo[2]) < .0001
+    body = ('knight_rider' if n == 'knight' else n+'_body')+'.blend'
+    row['rest']='rest-masters/'+body
+    row['rest_sha']=sha(source/row['rest'])
+    print(n,row['xyz'],diameter,flush=True)
+pieces = []
+for rank in (0,1,6,7):
+    order = ['rook','knight','bishop','queen','king','bishop','knight','rook']
+    for file, name in enumerate(order if rank in (0,7) else ['pawn']*8):
+        pieces.append((file,rank,rows[name]['xyz']))
+gaps = [hypot(max(0,60*abs(i-u)-(a[0]+b[0])/2),max(0,60*abs(j-v)-(a[1]+b[1])/2))
+        for (i,j,a),(u,v,b) in combinations(pieces,2)]
+assert len(gaps)==496 and min(gaps)>0
+(out/'fit.json').write_text(json.dumps(dict(square_mm=60,pairs=len(gaps),min_gap_mm=min(gaps)),indent=2))
 (out/'manifest.json').write_text(json.dumps(rows,indent=2))
 for tag,views,title in [('lineup',['front','angle'],'Cùng tỷ lệ  /  chính diện và góc chéo'),('footprint',['top','bottom'],'Đường bao  /  nhìn từ trên và từ đáy')]:
     im=Image.new('RGB',(2060,880),'#152331')
     d=ImageDraw.Draw(im)
-    put(22,16,'R12     /     '+title,32)
+    put(22,16,'M3B     /     '+title,32)
     for i,n in enumerate(names):
         x=16+i*340
         put(x,78,titles[i],24,'#f4bd79')
@@ -73,8 +60,8 @@ for tag,views,title in [('lineup',['front','angle'],'Cùng tỷ lệ  /  chính 
     im.save(out/(tag+'.png'))
 im=Image.new('RGB',(2060,1010),'#111e29')
 d=ImageDraw.Draw(im)
-put(22,15,'R12    /    Lát dọc theo YZ, phía trước bên trái',32)
-put(22,69,'Cơ thể • xanh ngọc        Vải • trắng        Ngai, yên và phụ kiện • vàng        Tốt • hai lớp scan',23)
+put(22,15,'M3B    /    Lát dọc theo YZ, phía trước bên trái',32)
+put(22,69,'Cơ thể • xanh ngọc        Vải • trắng        Ngai, yên và phụ kiện • vàng        Tốt • một khối kín',23)
 for i,n in enumerate(names):
     x=170+i*340
     plane=[5.3,5.3,4,5,4.5,0][i]

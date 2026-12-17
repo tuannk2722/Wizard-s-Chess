@@ -47,7 +47,7 @@ def inspect(bm):
 
 
 raw = digest(source)
-assert raw == json.loads((folder / 'lineup/pawn.json').read_text())['before']
+assert raw == 'b4b3c1cf8825dc3e8a04e51277f83374d10218c5ca07ad35a35cc9c7b84384e1'
 bpy.ops.wm.open_mainfile(filepath=str(source), load_ui=False)
 obj = bpy.data.objects['pawn_body_01']
 bpy.ops.object.select_all(action='DESELECT')

@@ -1,22 +1,18 @@
 # Wizard Chess Lab
 
-Một dự án cờ vua 3D thời gian thực hoạt động ưu tiên ngoại tuyến (offline-first), xoay quanh các bức tượng điêu khắc trung cổ sống động. Chủ dự án đã nghiệm thu M1 và cho phép thực hiện task đầu của M2 ngày 05/12/2026. Lab M1 phát cảnh hậu dùng ngai ăn mã trên bàn cờ. Khối lập phương M0 vẫn là mẫu thử đường truyền Blender → GLB → trình duyệt. Các yêu cầu có tính thẩm quyền cao nhất về sản phẩm, kỹ thuật và sản xuất tài nguyên (asset) được quy định tại [docs/SPEC.md](docs/SPEC.md).
+Bộ mô hình hiện tại gồm sáu loại quân trên bàn 60 mm. Xem [hướng dẫn và kết quả M3B](docs/validation/M3B.md). Bộ nguồn cục bộ nằm tại `assets/processed/m3b-final/`, ngoài Git. Mở `board-player/player.html` trong thư mục đó để xem bàn, hoặc mở một tệp trong `centered/` để xem điểm xoay.
 
-| Hạng mục rà soát | Vị trí |
-| --- | --- |
-| Giao task cho AI, phân vai và review trên GitHub | [Quy trình làm việc](docs/workflow.md) |
-| Môi trường, kiểm toán chi phí, kết quả và các vấn đề còn mở | [Báo cáo M0](docs/validation/M0.md) |
-| Các quyết định chờ chủ dự án phê duyệt | [Hồ sơ ADR nền tảng](docs/decisions/baseline.md) |
-| Cổng tiếp theo và các phép đo dự kiến | [Kế hoạch kiểm thử M1](docs/validation/M1-test-plan.md) |
-| Kết quả đầu ra đã ghi nhận | [Ảnh chụp trình duyệt](validation/m0/browser.png), [video quỹ đạo lấy mẫu](validation/m0/orbit.mp4), [mã băm](validation/m0/SHA256SUMS.txt) |
+- [Đặc tả sản phẩm](docs/SPEC.md) và [quyết định kỹ thuật](docs/decisions/baseline.md)
+- [Quy trình làm việc](docs/workflow.md)
+- [Kiểm thử hồi quy M0–M2](docs/validation/Lab.md)
 
 ## Xem và kiểm tra lab M1
 
-Để xem cảnh ở góc quay của M2, chọn **Giao đấu** trong menu **Góc nhìn**. Camera chuyển tới góc chéo ngang bàn trong 0,45 giây. Kéo chuột để tự xoay hoặc nhấn **Đặt lại camera** để trở về góc nghiêng. [Ảnh các khung va chạm và báo cáo CAM-02](docs/validation/M2-CAM-02.md)
+Để xem cảnh ở góc quay của M2, chọn **Giao đấu** trong menu **Góc nhìn**. Camera chuyển tới góc chéo ngang bàn trong 0,45 giây. Kéo chuột để tự xoay hoặc nhấn **Đặt lại camera** để trở về góc nghiêng. [Góc máy CAM-02](docs/validation/Lab.md#m2)
 
 Trong `web-preview/`, chạy `npm ci --ignore-scripts --no-fund`, `npm run build` và `npm run dev`. Mở `/lab.html` trên URL loopback của Vite. Nhấn **Phát** để xem hậu rời ngai ở d6. **Tạm dừng** giữ tư thế hiện tại, **Tiếp tục** phát tiếp từ đó. **Bỏ qua** đưa hậu đến tư thế nghỉ tại e5 và dọn mảnh vỡ. **Phát lại** bắt đầu lượt mới, còn **Đặt lại** khôi phục thế ban đầu. Kéo thanh khung hình tới 32 để kiểm tra điểm nắm hoặc 70 để xem tiếp xúc. Kéo chuột trên bàn để xoay, dùng con lăn để thu phóng.
 
-Chạy `npm run smoke:m1` sau build để đối chiếu 121 tư thế trong Chrome, kiểm tra điều khiển và ghi ảnh/video vào `validation/latest/m1/`. Để dựng lại nguồn bằng Blender CLI, dùng lệnh PowerShell ở phần dưới và thay `blender/scripts/smoke_cube.py` bằng `blender/scripts/m1_proxy.py`. Script ghi scene, GLB, manifest và mẫu đo vào thư mục đích. [Hồ sơ nghiệm thu M1](docs/validation/M1.md)
+Chạy `npm run smoke:m1` sau build để đối chiếu 121 tư thế trong Chrome, kiểm tra điều khiển và ghi ảnh/video vào `validation/latest/m1/`. Để dựng lại nguồn bằng Blender CLI, dùng lệnh PowerShell ở phần dưới và thay `blender/scripts/smoke_cube.py` bằng `blender/scripts/m1_proxy.py`. Script ghi scene, GLB, manifest và mẫu đo vào thư mục đích. [Hồ sơ nghiệm thu M1](docs/validation/Lab.md#m1)
 
 ## Chạy mẫu thử nghiệm M0
 
@@ -46,4 +42,4 @@ Get-FileHash validation/latest/assets/game-ready/m0-smoke/cube.glb
 
 Tham số cuối cùng là thư mục gốc đích. Dùng `.` để dựng lại mẫu thử nghiệm của kho lưu trữ trong `blender/scenes/` và `assets/game-ready/m0-smoke/`. Kịch bản (script) bắt đầu từ một scene trống, lưu và mở lại tệp `.blend`, sau đó xuất mesh ra định dạng GLB. Cả hai lệnh `npm run build` và `npm run dev` đều xác thực tệp GLB nguồn và đẩy (promote) tệp đó sang thư mục `public` được sinh tự động. Để khôi phục bản sao bị thiếu trong `public`, hãy chạy lại một trong hai lệnh trên. Nếu bước xác thực nguồn thất bại, cần sửa chữa hoặc tạo lại tệp nguồn. Luôn bảo toàn các tạo tác (artifact) đã rà soát trước đó trước khi thay thế chúng.
 
-Xem cách dựng hậu và mã Lewis từ hai bản quét, mở lab M2 và đối chiếu mẫu ở [hồ sơ M2](docs/validation/M2-Lewis.md).
+Xem cách dựng hậu và mã Lewis từ hai bản quét, mở lab M2 và đối chiếu mẫu ở [hồ sơ M2](docs/validation/Lab.md#m2).
